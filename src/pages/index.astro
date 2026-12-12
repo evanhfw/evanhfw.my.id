@@ -1,0 +1,57 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Intro from "../components/Intro.astro";
+import TabNav from "../components/TabNav.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import PostItem from "../components/PostItem.astro";
+import { projects } from "../data/projects";
+
+const featuredProjects = projects.filter((p) => p.featured);
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout>
+  <Intro />
+  <TabNav active="overview" />
+
+  <section class="mb-11">
+    <div class="mb-4.5 flex items-baseline justify-between">
+      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+        Selected Projects
+      </h2>
+      <a
+        href="/ai-vision"
+        class="text-[13px] text-[var(--text-muted)] transition hover:text-[var(--text)] hover:underline underline-offset-4"
+      >
+        AI &amp; Vision →
+      </a>
+    </div>
+    <div class="flex flex-col gap-3.5">
+      {featuredProjects.map((project) => (
+        <ProjectCard project={project} showBadge={true} showPreview />
+      ))}
+    </div>
+  </section>
+
+  <section class="mb-11">
+    <div class="mb-4.5 flex items-baseline justify-between">
+      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+        Recent Writing
+      </h2>
+      <a
+        href="/writing"
+        class="text-[13px] text-[var(--text-muted)] transition hover:text-[var(--text)] hover:underline underline-offset-4"
+      >
+        All posts →
+      </a>
+    </div>
+    <div class="flex flex-col">
+      {posts.map((post) => (
+        <PostItem post={post} showBadge={true} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

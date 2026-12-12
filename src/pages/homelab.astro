@@ -1,0 +1,102 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Intro from "../components/Intro.astro";
+import TabNav from "../components/TabNav.astro";
+import PostItem from "../components/PostItem.astro";
+import { homelabIntro, homelabNodes, homelabServices } from "../data/homelab";
+import { site } from "../data/site";
+
+const labPosts = (
+  await getCollection("posts", ({ data }) => !data.draft && data.category === "homelab")
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title={`Homelab — ${site.name}`}>
+  <Intro />
+  <TabNav active="homelab" />
+
+  <section class="mb-11">
+    <div class="mb-4.5 flex items-baseline justify-between">
+      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+        Architecture Overview
+      </h2>
+    </div>
+
+    <p class="mb-5.5 max-w-[650px] text-[15px] leading-[1.7] text-[var(--text-secondary)]">
+      {homelabIntro}
+    </p>
+
+    <figure class="mb-7">
+      <img
+        src="/images/homelab-topology.svg"
+        alt="4-Node Hybrid Homelab Topology (click to zoom)"
+        class="zoomable-img block w-full cursor-zoom-in rounded-xl border border-[var(--border)] bg-[#0f172a]"
+      />
+      <figcaption class="mt-2 text-center text-[12.5px] text-[var(--text-muted)]">
+        How traffic and telemetry flow across the 4 nodes (click to zoom).
+      </figcaption>
+    </figure>
+
+    <div class="mb-4.5 flex items-baseline justify-between">
+      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+        The 4-Node Fleet
+      </h2>
+    </div>
+
+    <div class="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {homelabNodes.map((node) => (
+        <div class="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4.5 py-4">
+          <div class="mb-1.5 flex items-baseline justify-between gap-2">
+            <span class="font-mono-code text-[13.5px] font-semibold text-[var(--text)]">
+              {node.name}
+            </span>
+            <span class="rounded-full bg-[var(--surface-subtle)] px-2 py-0.5 text-[11.5px] text-[var(--text-muted)]">
+              {node.kind}
+            </span>
+          </div>
+          <p class="mb-2.5 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+            {node.role}
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            {node.stack.map((tech) => (
+              <span class="font-mono-code rounded-[5px] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11.5px] text-[var(--text-muted)]">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mb-4.5 flex items-baseline justify-between">
+      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+        Core Stack
+      </h2>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      {homelabServices.map((svc) => (
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--text-secondary)]">
+          <strong class="mr-1 font-semibold text-[var(--text)]">{svc.name}</strong>
+          {svc.detail}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {labPosts.length > 0 && (
+    <section class="mb-11">
+      <div class="mb-4.5 flex items-baseline justify-between">
+        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+          Homelab Notes
+        </h2>
+      </div>
+      <div class="flex flex-col">
+        {labPosts.map((post) => (
+          <PostItem post={post} showBadge={false} />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

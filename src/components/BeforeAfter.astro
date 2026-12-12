@@ -1,0 +1,80 @@
+---
+interface Props {
+  before: string;
+  after: string;
+  leftLabel?: string;
+  rightLabel?: string;
+  caption?: string;
+}
+
+const {
+  before,
+  after,
+  leftLabel = "Before",
+  rightLabel = "After",
+  caption,
+} = Astro.props;
+---
+
+<div class="my-7">
+  <div
+    class="ba-stage relative aspect-video w-full select-none overflow-hidden rounded-[10px] border border-[var(--border)] bg-[#111318]"
+  >
+    <img
+      src={before}
+      alt={leftLabel}
+      class="pointer-events-none absolute inset-0 !m-0 h-full w-full !rounded-none !border-0 object-cover"
+    />
+    <div
+      class="ba-after-clip absolute inset-0"
+      style="clip-path: inset(0 0 0 50%);"
+    >
+      <img
+        src={after}
+        alt={rightLabel}
+        class="pointer-events-none absolute inset-0 !m-0 h-full w-full !rounded-none !border-0 object-cover"
+      />
+    </div>
+    <div
+      class="ba-divider pointer-events-none absolute top-0 bottom-0 left-1/2 w-[2px] bg-white shadow"
+    ></div>
+    <div
+      class="ba-handle pointer-events-none absolute top-1/2 left-1/2 grid h-[34px] w-[34px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[12px] font-bold text-zinc-900 shadow-lg"
+    >
+      ↔
+    </div>
+    <span class="font-mono-code pointer-events-none absolute bottom-3 left-3 rounded-md bg-zinc-950/80 px-2.5 py-1 text-[11px] text-zinc-100">
+      {leftLabel}
+    </span>
+    <span class="font-mono-code pointer-events-none absolute right-3 bottom-3 rounded-md bg-zinc-950/80 px-2.5 py-1 text-[11px] text-zinc-100">
+      {rightLabel}
+    </span>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      value="50"
+      aria-label={`Compare ${leftLabel} and ${rightLabel}`}
+      class="ba-range absolute inset-0 m-0 h-full w-full cursor-ew-resize opacity-0"
+    />
+  </div>
+  <div class="mt-2 text-center text-[13px] text-[var(--text-muted)]">
+    {caption || `Drag slider to compare ${leftLabel} vs ${rightLabel}`}
+  </div>
+</div>
+
+<script is:inline>
+  document.querySelectorAll(".ba-stage").forEach((stage) => {
+    const range = stage.querySelector(".ba-range");
+    const clip = stage.querySelector(".ba-after-clip");
+    const divider = stage.querySelector(".ba-divider");
+    const handle = stage.querySelector(".ba-handle");
+    if (!range || !clip || !divider || !handle) return;
+    range.addEventListener("input", (e) => {
+      const val = e.target.value;
+      clip.style.clipPath = `inset(0 0 0 ${val}%)`;
+      divider.style.left = `${val}%`;
+      handle.style.left = `${val}%`;
+    });
+  });
+</script>

@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { categoryMeta } from "../data/site";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+  showBadge?: boolean;
+}
+
+const { post, showBadge = false } = Astro.props;
+const { title, excerpt, date, readTime, category, coverImage, tags } = post.data;
+const cat = categoryMeta[category];
+const formattedDate = date.toLocaleDateString("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+---
+
+<a
+  href={`/posts/${post.id}`}
+  data-post-item
+  data-title={title.toLowerCase()}
+  data-excerpt={excerpt.toLowerCase()}
+  data-tags={tags.join(",").toLowerCase()}
+  class="group grid grid-cols-1 items-center gap-3 border-b border-[var(--border)] py-[22px] first:pt-1.5 last:border-b-0 sm:grid-cols-[1fr_148px] sm:gap-5"
+>
+  <div>
+    <div class="mb-1.5 flex flex-wrap items-center gap-2 text-[12.5px] text-[var(--text-muted)]">
+      {post.data.draft && <strong class="text-[var(--accent-highlight)]">Draft</strong>}
+      <span>{formattedDate}</span>
+      <span>·</span>
+      <span>{readTime}</span>
+      {showBadge && (
+        <>
+          <span>·</span>
+          <span class={`badge ${cat.badgeClass}`}>{cat.label}</span>
+        </>
+      )}
+    </div>
+
+    <h3 class="font-serif-editorial mb-1.5 text-[20.5px] font-semibold leading-[1.3] tracking-[-0.015em] text-[var(--text)] transition-colors group-hover:text-[var(--accent-highlight)]">
+      {title}
+    </h3>
+
+    <p class="text-[14px] leading-[1.58] text-[var(--text-secondary)]">
+      {excerpt}
+    </p>
+  </div>
+
+  {coverImage && (
+    <img
+      src={coverImage}
+      alt={title}
+      loading="lazy"
+      class="order-first aspect-[16/10] w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] object-cover transition group-hover:-translate-y-0.5 group-hover:border-[var(--border-strong)] sm:order-last sm:w-[148px]"
+    />
+  )}
+</a>

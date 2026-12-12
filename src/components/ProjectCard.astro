@@ -1,0 +1,57 @@
+---
+import type { Project } from "../data/projects";
+import { categoryMeta } from "../data/site";
+
+interface Props {
+  project: Project;
+  showBadge?: boolean;
+  showPreview?: boolean;
+}
+
+const { project, showBadge = false, showPreview = false } = Astro.props;
+const cat = categoryMeta[project.category];
+const preview = showPreview && project.preview;
+const article = project.articleSlug && `/posts/${project.articleSlug}`;
+---
+
+<article class:list={[
+  "group relative grid items-center gap-y-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5",
+  preview && "sm:grid-cols-[1fr_42%] sm:gap-x-6",
+  article && "transition-colors hover:border-[var(--border-strong)] focus-within:border-[var(--accent-highlight)]",
+]}>
+  <div>
+    <div class="mb-2 flex items-center gap-3">
+      {showBadge && <span class={`badge ${cat.badgeClass}`}>{cat.label}</span>}
+      <span class="font-mono-code text-xs text-[var(--text-muted)]">{project.year}</span>
+    </div>
+    <h3 class:list={["font-semibold leading-snug tracking-tight", preview ? "text-xl" : "text-lg"]}>
+      {article ? (
+        <a href={article} class="transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:text-[var(--accent-highlight)]">
+          {project.title}
+        </a>
+      ) : project.title}
+    </h3>
+  </div>
+  <div>
+    <p class="text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+      {project.description}
+    </p>
+    <div class="mt-3 flex flex-wrap gap-1.5">
+      {project.stack.map((tech) => (
+        <span class="font-mono-code rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">{tech}</span>
+      ))}
+    </div>
+    {(article || project.repoUrl) && (
+      <div class="mt-4 flex items-center gap-4 text-sm font-medium">
+        {article && <span aria-hidden="true" class="text-[var(--accent-highlight)]">Read case study →</span>}
+        {project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="relative hover:underline">Repo ↗</a>}
+      </div>
+    )}
+  </div>
+  {preview && (
+    <figure class="pointer-events-none row-start-2 my-2 sm:col-start-2 sm:row-start-1 sm:row-span-2 sm:my-0">
+      <img src={preview.src} alt={preview.alt} width="800" height="450" class="w-full rounded-xl" />
+      <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">Simulated entrance tracking</figcaption>
+    </figure>
+  )}
+</article>

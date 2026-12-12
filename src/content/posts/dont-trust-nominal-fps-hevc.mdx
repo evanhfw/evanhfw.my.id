@@ -1,0 +1,37 @@
+---
+title: "Estimating Speed from HEVC NVR Footage: Don't Trust Nominal FPS"
+excerpt: "The camera spec sheet says 25 fps, but real NVR recordings drift constantly. Divide by 25 and your km/h numbers are fiction."
+date: 2026-11-21
+category: cv
+tags: ["rtsp", "ffmpeg"]
+readTime: "3 min read"
+coverImage: "/images/rtsp-cover.svg"
+coverCaption: "Reference lines A and B for computing travel time from actual PTS."
+projectId: "rtsp-speed"
+---
+
+import Callout from "../../components/Callout.astro";
+
+## The easiest trap to fall into
+
+When you first build a pixel-to-speed script, it's tempting to count frames between two lines and divide by `25 fps`.
+
+In practice, **HEVC** recordings from an NVR almost always have variable frame timing or dropped keyframes. One small hiccup in the stream and your speed readout spikes out of nowhere.
+
+<Callout type="warning">
+  Don't use the spec-sheet FPS to compute `Δt`. Pull the actual Presentation Timestamp (PTS) from the stream or container.
+</Callout>
+
+## My 10-second sanity check before calibrating
+
+1. Inspect the codec, resolution, and actual average frame rate with `ffprobe`.
+2. Make sure both reference lines sit on a flat stretch of road.
+3. Sanity-check against a vehicle moving at a known speed.
+
+```bash
+ffprobe -v error -select_streams v:0 \
+  -show_entries stream=codec_name,width,height,avg_frame_rate \
+  -of default=noprint_wrappers=1 input_nvr.mp4
+```
+
+Tiny step, but it saves hours of chasing phantom math bugs.

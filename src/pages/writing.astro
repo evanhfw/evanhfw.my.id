@@ -1,0 +1,130 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Intro from "../components/Intro.astro";
+import TabNav from "../components/TabNav.astro";
+import PostItem from "../components/PostItem.astro";
+import { site } from "../data/site";
+
+const posts = (await getCollection("posts", ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = Array.from(
+  new Set(posts.flatMap((p) => p.data.tags))
+).sort();
+---
+
+<BaseLayout title={`Writing — ${site.name}`}>
+  <Intro />
+  <TabNav active="writing" />
+
+  <section class="mb-11">
+    <div class="mb-5.5 flex flex-col gap-3">
+      <div class="relative">
+        <input
+          id="writingSearchInput"
+          type="search"
+          placeholder="Search posts by title or topic..."
+          class="w-full rounded-[9px] border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-11 pl-3.5 text-[14px] text-[var(--text)] outline-none transition focus:border-[var(--border-strong)]"
+        />
+        <span class="font-mono-code pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+          /
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5" id="tagFilterRow">
+        <button
+          type="button"
+          data-tag="all"
+          class="tag-filter-btn font-mono-code cursor-pointer rounded-full border border-transparent bg-[var(--accent)] px-2.5 py-1 text-[12px] text-[var(--bg)] transition"
+        >
+          all
+        </button>
+        {allTags.map((tag) => (
+          <button
+            type="button"
+            data-tag={tag.toLowerCase()}
+            class="tag-filter-btn font-mono-code cursor-pointer rounded-full border border-transparent bg-[var(--surface-subtle)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+          >
+            #{tag}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div id="writingList" class="flex flex-col">
+      {posts.map((post) => (
+        <PostItem post={post} showBadge={true} />
+      ))}
+    </div>
+
+    <div
+      id="emptyState"
+      class="hidden py-9 text-center text-[14px] text-[var(--text-muted)]"
+    >
+      No posts match your search.
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  const searchInput = document.getElementById("writingSearchInput");
+  const tagButtons = document.querySelectorAll(".tag-filter-btn");
+  const postItems = document.querySelectorAll("[data-post-item]");
+  const emptyState = document.getElementById("emptyState");
+
+  let activeTag = "all";
+
+  function filterPosts() {
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    let visibleCount = 0;
+
+    postItems.forEach((item) => {
+      const title = item.getAttribute("data-title") || "";
+      const excerpt = item.getAttribute("data-excerpt") || "";
+      const tags = (item.getAttribute("data-tags") || "").split(",").filter(Boolean);
+
+      const matchesTag = activeTag === "all" || tags.includes(activeTag);
+      const matchesQuery =
+        !q ||
+        title.includes(q) ||
+        excerpt.includes(q) ||
+        tags.some((t) => t.includes(q));
+
+      const show = matchesTag && matchesQuery;
+      item.style.display = show ? "" : "none";
+      if (show) visibleCount++;
+    });
+
+    if (emptyState) {
+      emptyState.classList.toggle("hidden", visibleCount > 0);
+    }
+  }
+
+  searchInput?.addEventListener("input", filterPosts);
+
+  tagButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTag = btn.getAttribute("data-tag") || "all";
+      tagButtons.forEach((b) => {
+        const isCurrent = b === btn;
+        b.classList.toggle("bg-[var(--accent)]", isCurrent);
+        b.classList.toggle("text-[var(--bg)]", isCurrent);
+        b.classList.toggle("bg-[var(--surface-subtle)]", !isCurrent);
+        b.classList.toggle("text-[var(--text-secondary)]", !isCurrent);
+      });
+      filterPosts();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "/" &&
+      !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")
+    ) {
+      e.preventDefault();
+      searchInput?.focus();
+    }
+  });
+</script>

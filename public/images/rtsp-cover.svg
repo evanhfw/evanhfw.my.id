@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#18181b"/>
+  <polygon points="150,450 320,120 480,120 650,450" fill="#27272a"/>
+  <line x1="400" y1="120" x2="400" y2="450" stroke="#facc15" stroke-width="3" stroke-dasharray="18 14"/>
+  <line x1="210" y1="330" x2="590" y2="330" stroke="#f97316" stroke-width="3"/>
+  <text x="604" y="335" fill="#fdba74" font-family="monospace" font-size="14">LINE A (y=330px)</text>
+  <line x1="265" y1="220" x2="535" y2="220" stroke="#38bdf8" stroke-width="3"/>
+  <text x="548" y="225" fill="#7dd3fc" font-family="monospace" font-size="14">LINE B (y=220px)</text>
+  <rect x="330" y="242" width="110" height="72" rx="8" fill="#141418" stroke="#22c55e" stroke-width="2.5"/>
+  <text x="344" y="274" fill="#86efac" font-family="monospace" font-size="13" font-weight="bold">TRUCK #08</text>
+  <text x="344" y="296" fill="#e4e4e7" font-family="monospace" font-size="12">Δt = 1.42s (PTS)</text>
+</svg>

@@ -1,0 +1,37 @@
+---
+interface Props {
+  type?: "note" | "tip" | "warning";
+  title?: string;
+}
+
+const { type = "note", title } = Astro.props;
+
+const styles = {
+  note: {
+    border: "border-l-[var(--callout-note-border)]",
+    bg: "bg-[var(--callout-note-bg)]",
+    label: title || "Note",
+  },
+  tip: {
+    border: "border-l-[var(--callout-tip-border)]",
+    bg: "bg-[var(--callout-tip-bg)]",
+    label: title || "Tip",
+  },
+  warning: {
+    border: "border-l-[var(--callout-warn-border)]",
+    bg: "bg-[var(--callout-warn-bg)]",
+    label: title || "Heads up",
+  },
+}[type];
+---
+
+<div
+  class={`my-6 rounded-r-lg border-l-[3px] px-4 py-3.5 text-[14.5px] leading-[1.65] ${styles.border} ${styles.bg}`}
+>
+  <span class="mb-1 block text-[11.5px] font-bold uppercase tracking-[0.05em] text-[var(--text)]">
+    {styles.label}
+  </span>
+  <div class="[&>p:last-child]:mb-0">
+    <slot />
+  </div>
+</div>

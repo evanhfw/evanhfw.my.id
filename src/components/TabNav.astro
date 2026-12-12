@@ -1,0 +1,32 @@
+---
+import { site } from "../data/site";
+
+interface Props {
+  active: "overview" | "cv" | "apps" | "homelab" | "writing";
+}
+
+const { active } = Astro.props;
+---
+
+<nav
+  aria-label="Portfolio sections"
+  class="sticky top-0 z-20 mb-6 flex flex-wrap items-center justify-between sm:mb-8 sm:justify-start sm:gap-7 border-b border-[var(--border)] bg-[var(--bg)]"
+>
+  {site.tabs.map((tab) => {
+    const isActive = tab.id === active;
+    return (
+      <a
+        href={tab.href}
+        aria-current={isActive ? "page" : undefined}
+        class:list={[
+          "whitespace-nowrap border-b-2 py-3 text-[clamp(12px,3.5vw,14px)] font-medium transition-colors",
+          isActive
+            ? "border-[var(--accent-highlight)] text-[var(--text)]"
+            : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]",
+        ]}
+      >
+        {tab.label}
+      </a>
+    );
+  })}
+</nav>

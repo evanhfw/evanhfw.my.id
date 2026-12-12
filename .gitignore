@@ -1,0 +1,31 @@
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS
+.DS_Store
+
+# Local Obsidian state and private notes
+src/content/.obsidian/*
+!src/content/.obsidian/app.json
+!src/content/.obsidian/templates.json
+src/content/.trash/
+src/content/*.md
+.env.*
+.dev.vars*
+.wrangler/
