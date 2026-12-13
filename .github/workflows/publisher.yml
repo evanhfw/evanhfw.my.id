@@ -31,7 +31,7 @@ jobs:
           audience: ${{ vars.TS_AUDIENCE }}
           tags: tag:portfolio-ci
           use-cache: 'false'
-          args: --accept-dns=false --accept-routes=false
+          args: --accept-dns=false
       - name: Publish over pinned SSH
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
