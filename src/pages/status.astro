@@ -1,0 +1,151 @@
+---
+import { nodes } from "../data/homelab";
+import ResponseChart from "../components/ResponseChart.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../data/site";
+
+const preview = import.meta.env.DEV;
+const demoCounts = [13, 15, 36, 3];
+const activity = [65,65,65,65,65,66,66,66,66,66,67,67,67,67,67,66,66,67,67,67,67,67,67,67];
+const snapshot = [
+  { cpu: 14, ram: 45 },
+  { cpu: 6, ram: 60 },
+  { cpu: 15, ram: 51 },
+  { cpu: 4, ram: 19 },
+];
+const services = [
+  { name: "Portfolio", latency: 86, color: "#f97316", downtime: 0, detail: "The homepage responded to all scheduled checks." },
+  { name: "Public API", latency: 142, color: "#818cf8", downtime: 12, detail: "Requests timed out for 12 minutes on Dec 8. The API recovered after a rollback." },
+  { name: "Media delivery", latency: 54, color: "#0dba99", downtime: 0, detail: "The test image loaded successfully throughout the period." },
+];
+---
+<BaseLayout title={`Homelab status — ${site.name}`}>
+  <div class="mt-4 mb-6 flex flex-wrap items-center justify-between gap-2">
+    <a href="/homelab" class="text-sm hover:underline">← Topology</a>
+    <span class="badge badge-homelab">{preview ? "Design preview · simulated data" : "Snapshot · Dec 13, 2026"}</span>
+  </div>
+  <h2 class="text-3xl font-semibold tracking-tight">Homelab status</h2>
+  <div class="mt-5 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+  {preview ? (
+  <div class="flex items-center gap-3 bg-emerald-500/5 p-4 sm:p-5">
+    <svg class="size-10 shrink-0 rounded-full bg-[var(--tag-app-bg)] p-2 text-[var(--tag-app-text)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M2 12h5l3-9 4 18 3-9h5" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <p class="font-semibold">All services operational</p>
+      <p class="text-xs text-[var(--text-muted)] sm:text-sm">3 of 3 checks passed · Dec 13, 10:30 WIB</p>
+    </div>
+  </div>
+  ) : (
+    <div class="p-5">
+      <p class="font-semibold">Last recorded infrastructure snapshot</p>
+      <p class="text-sm text-[var(--text-muted)]">Dec 13, 2026 · 10:38 WIB. Live checks are unavailable. Current service health is unknown.</p>
+    </div>
+  )}
+  <dl class="grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] py-4">
+    {[
+      ["Monitored hosts", "4"],
+      ["Containers", "67"],
+      ["Active alerts", "0"],
+    ].map(([label,value]) => (
+      <div class="px-3 sm:px-5">
+        <dt class="text-xs text-[var(--text-muted)] sm:text-sm">{label}</dt>
+        <dd class="font-mono-code text-xl font-medium sm:text-2xl">{value}</dd>
+      </div>
+    ))}
+  </dl>
+  </div>
+  <div class="mt-6 mb-3 flex flex-wrap items-baseline justify-between gap-1">
+    <h3 class="font-semibold">Infrastructure</h3>
+    <span class="text-xs text-[var(--text-muted)]">4 always on · 1 on demand</span>
+  </div>
+  <div class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+    {nodes.map((node,i) => (
+      <div class="grid grid-cols-2 items-center gap-2 p-4 sm:grid-cols-4">
+        <div><p class="text-sm font-medium">{node.name}</p><p class="text-xs text-[var(--text-muted)]">{node.role}</p></div>
+        {snapshot[i] ? (
+          <>
+            <span class="justify-self-end text-xs text-[var(--text-secondary)] sm:order-last">{preview ? demoCounts[i]+" containers" : "24/7"}</span>
+            {(["cpu","ram"] as const).map(key=>(
+              <div class="sm:px-3">
+                <div class="mb-1 flex justify-between text-xs text-[var(--text-muted)]"><span>{key.toUpperCase()}</span><span>{snapshot[i][key]}%</span></div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+                  <div class:list={["h-full rounded-full",key==="cpu" ? "bg-blue-500" : "bg-violet-400"]} style={{width:snapshot[i][key]+"%"}}></div>
+                </div>
+              </div>
+            ))}
+          </>
+        ) : (
+          <div class="justify-self-end text-right sm:col-span-3">
+            <span class="badge badge-homelab">{preview ? "Standby" : "Power state unknown"}</span>
+            <p class="mt-1 text-xs text-[var(--text-muted)]">Excluded from 24/7 uptime</p>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+  {preview && <>
+  <details class="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+    <summary class="cursor-pointer text-sm font-medium">Workstation activity · 7 days</summary>
+    <p class="mt-2 text-xs text-[var(--text-muted)]">Simulated sessions · 3 wake requests · 6h 30m online</p>
+    <dl class="mt-3 space-y-2 text-sm tabular-nums">
+      {[
+        ["Dec 12", "19:00–21:30", "2h 30m"],
+        ["Dec 10", "14:00–17:00", "3h"],
+        ["Dec 08", "09:00–10:00", "1h"],
+      ].map(([day, period, duration])=>(
+        <div class="flex justify-between gap-2">
+          <dt>{day}</dt><dd>{period} WIB</dd><dd>{duration}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="mt-3 text-xs text-[var(--text-muted)]">Power and GPU measurements unavailable.</p>
+  </details>
+  <section class="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-semibold">Running containers</h3>
+      <span class="text-xs text-[var(--text-muted)]">24h · 5 restarts</span>
+    </div>
+    <div class="mt-2 text-sm text-[var(--text-secondary)]">Hourly count · 65–67</div>
+    <svg role="img" aria-label="Container count rose from 65 to 67 with a brief dip to 66." viewBox="0 0 576 72" preserveAspectRatio="none" class="mt-3 h-20 w-full text-emerald-500">
+      <path d={`M0 72 ${activity.map((value,i)=>`V${60-(value-65)*24} H${24*(i+1)}`).join(" ")} V72 Z`} fill="currentColor" opacity=".12"/>
+      <path d={`M0 60 ${activity.map((value,i)=>`V${60-(value-65)*24} H${24*(i+1)}`).join(" ")}`} stroke="currentColor" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="flex justify-between text-xs text-[var(--text-muted)]"><span>24h ago</span><span>12h ago</span><span>Now</span></div>
+  </section>
+  <ResponseChart services={services} />
+  <div class="mt-7 mb-3 flex flex-wrap items-center justify-between gap-1 text-sm text-[var(--text-muted)]">
+    <h3 class="font-medium text-[var(--text)]">Service availability</h3>
+    <span>30 days · Nov 14 – Dec 13</span>
+  </div>
+  <div class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+    {services.map(({name,latency,downtime,detail}) => (
+      <details class="group">
+        <summary class="cursor-pointer list-none p-4 sm:px-5">
+          <div class="flex items-center gap-2">
+            <span class="font-medium">{name}</span>
+            <span class="ml-auto text-xs text-[var(--tag-app-text)]">Operational</span>
+            <svg class="size-4 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          </div>
+          <div class="my-2.5 flex gap-[3px] sm:gap-1" aria-hidden="true">
+            {Array.from({length:30}, (_,i) => (
+              <span class:list={["h-6 flex-1 rounded-[3px]", downtime && i===24 ? "bg-amber-500" : "bg-emerald-500"]} />
+            ))}
+          </div>
+          <div class="flex justify-between text-xs tabular-nums text-[var(--text-muted)]">
+            <span>{(100*(1-downtime/43200)).toFixed(2)}% uptime</span>
+            <span>{latency} ms response</span>
+          </div>
+        </summary>
+        <p class="px-4 pb-4 text-sm text-[var(--text-secondary)] sm:px-5">{detail}</p>
+      </details>
+    ))}
+  </div>
+  <p class="mt-3 text-xs text-[var(--text-muted)]">Each bar represents one day. Amber marks a disruption. Select a service for details.</p>
+  <h3 class="mt-8 mb-3 font-semibold">Incident history</h3>
+  <div class="flex items-baseline gap-3 text-sm">
+    <span class="badge badge-apps">Resolved</span>
+    <div><p class="font-medium">Public API timeouts</p><p class="text-[var(--text-muted)]">Dec 8 · 14:10–14:22 WIB · 12 minutes</p></div>
+  </div>
+  </>}
+</BaseLayout>

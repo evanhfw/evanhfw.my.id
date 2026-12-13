@@ -8,6 +8,9 @@ export const site = {
   avatar: "/images/avatar.jpg",
   socials: [
     { label: "GitHub", href: "https://github.com/evanhfw" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/evanhfw/" },
+    { label: "Email", href: "mailto:evan.hanif.w@gmail.com" },
+    { label: "Status", href: "/status" },
   ],
   tabs: [
     { id: "overview", label: "Overview", href: "/" },

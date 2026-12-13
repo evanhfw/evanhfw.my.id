@@ -4,98 +4,55 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import PostItem from "../components/PostItem.astro";
-import { homelabIntro, homelabNodes, homelabServices } from "../data/homelab";
+import Topology from "../components/Topology.astro";
+import { nodes, serviceGroups } from "../data/homelab";
 import { site } from "../data/site";
 
-const labPosts = (
-  await getCollection("posts", ({ data }) => !data.draft && data.category === "homelab")
-).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (
+  await getCollection("posts", ({ data }) => data.category === "homelab" && (import.meta.env.DEV || !data.draft))
+).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
-
-<BaseLayout title={`Homelab — ${site.name}`}>
+<BaseLayout title={`Homelab — ${site.name}`} description="Two public VPS instances, two home servers and a workstation that wakes on demand. Explore the network and the services it runs.">
   <Intro />
   <TabNav active="homelab" />
-
-  {homelabIntro && (
-    <section class="mb-11">
-      <div class="mb-4.5 flex items-baseline justify-between">
-        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          Architecture Overview
-        </h2>
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="text-2xl font-semibold tracking-tight">My homelab</h2>
+    <a class="text-sm font-medium text-[var(--accent-highlight)]" href="/status">View status →</a>
+  </div>
+  <p class="mt-2 text-[15px] text-[var(--text-secondary)]">Two cloud servers and two devices at home stay on around the clock. When I need more compute, a small Armbian box wakes my Ryzen workstation.</p>
+  <dl class="my-6 grid grid-cols-3 divide-x divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] py-3">
+    {[[nodes.length,"Total nodes"],[4,"Always on"],[1,"On demand"]].map(([value,label])=>(
+      <div class="flex flex-col-reverse px-3 sm:px-5">
+        <dt class="text-xs text-[var(--text-muted)]">{label}</dt>
+        <dd class="text-xl font-semibold">{value}</dd>
       </div>
-
-      <p class="mb-5.5 max-w-[650px] text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-        {homelabIntro}
-      </p>
-    </section>
-  )}
-
-  {homelabNodes.length > 0 && (
-    <section class="mb-11">
-      <div class="mb-4.5 flex items-baseline justify-between">
-        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          Nodes
-        </h2>
+    ))}
+  </dl>
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+    <h3 class="font-semibold">Network topology</h3>
+    <span class="text-xs text-[var(--text-muted)]">Select a node to explore</span>
+  </div>
+  <Topology />
+  <section class="my-8">
+    <h3 class="font-semibold">On-demand compute</h3>
+    <p class="my-2 text-sm text-[var(--text-secondary)]">The Ryzen 9 9900X and GTX 1660 can power down without interrupting DNS, monitoring or the apps on my Z6. Armbian stays on the LAN to send the wake packet.</p>
+    <ol class="flex items-center justify-between gap-1 rounded-xl bg-[var(--surface-subtle)] px-3 py-4 text-center text-xs font-medium sm:px-6 sm:text-sm">
+      <li>Armbian</li><li aria-hidden="true">→</li><li class="text-[var(--tag-lab-text)]">Wake-on-LAN</li><li aria-hidden="true">→</li><li>Workstation</li>
+    </ol>
+  </section>
+  <section class="mb-8">
+    <h3 class="mb-2 font-semibold">Selected services</h3>
+    {serviceGroups.map(group=>(
+      <div class="flex flex-wrap items-center gap-2 border-b border-[var(--border)] py-3 text-sm">
+        <h4 class="w-full text-[var(--text-secondary)] sm:w-36">{group.title}</h4>
+        {group.services.map(service=><span class="rounded-md bg-[var(--surface-subtle)] px-2 py-1 text-xs font-medium">{service}</span>)}
       </div>
-
-      <div class="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {homelabNodes.map((node) => (
-          <div class="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4.5 py-4">
-            <div class="mb-1.5 flex items-baseline justify-between gap-2">
-              <span class="font-mono-code text-[13.5px] font-semibold text-[var(--text)]">
-                {node.name}
-              </span>
-              <span class="rounded-full bg-[var(--surface-subtle)] px-2 py-0.5 text-[11.5px] text-[var(--text-muted)]">
-                {node.kind}
-              </span>
-            </div>
-            <p class="mb-2.5 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
-              {node.role}
-            </p>
-            <div class="flex flex-wrap gap-1.5">
-              {node.stack.map((tech) => (
-                <span class="font-mono-code rounded-[5px] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11.5px] text-[var(--text-muted)]">
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {homelabServices.length > 0 && (
-    <section class="mb-11">
-      <div class="mb-4.5 flex items-baseline justify-between">
-        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          Core Stack
-        </h2>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        {homelabServices.map((svc) => (
-          <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] text-[var(--text-secondary)]">
-            <strong class="mr-1 font-semibold text-[var(--text)]">{svc.name}</strong>
-            {svc.detail}
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {labPosts.length > 0 && (
-    <section class="mb-11">
-      <div class="mb-4.5 flex items-baseline justify-between">
-        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          Homelab Notes
-        </h2>
-      </div>
-      <div class="flex flex-col">
-        {labPosts.map((post) => (
-          <PostItem post={post} showBadge={false} />
-        ))}
-      </div>
+    ))}
+  </section>
+  {posts.length>0 && (
+    <section>
+      <h3 class="mb-3 font-semibold">Homelab notes</h3>
+      {posts.map(post=><PostItem post={post} />)}
     </section>
   )}
 </BaseLayout>

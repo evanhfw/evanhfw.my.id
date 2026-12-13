@@ -1,0 +1,79 @@
+---
+import { nodes } from "../data/homelab";
+---
+<section aria-label="Interactive network topology" class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+  <div class="map">
+    <svg class="absolute inset-0 size-full" viewBox="0 0 600 464" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M300 28V52H150V99 M300 52H450V99" />
+      <path class="mesh" d="M150 99V187H450V99 M150 187V270 M450 187V270"/>
+      <path d="M150 270V350H450V270 M300 350V422"/>
+      <path class="wake" d="M484 270V410Q484 422 472 422H356"/>
+    </svg>
+    <span class="net internet">Public internet</span>
+    <span class="net tailscale">Tailscale mesh</span>
+    <span class="net lan">Home LAN</span>
+    <span class="wol">WoL ↓</span>
+    {nodes.map((node, i) => (
+      <button type="button" class="node" aria-controls={`node-${i}`} aria-pressed={i===4}>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d={node.icon}/></svg>
+        <span><strong>{node.name}</strong><small>{node.role}</small></span>
+      </button>
+    ))}
+  </div>
+  <div class="border-t border-[var(--border)] p-4 sm:p-5" aria-live="polite">
+    {nodes.map((node,i) => (
+      <div id={`node-${i}`} hidden={i!==4}>
+        <div class="flex flex-wrap items-center justify-between gap-x-2">
+          <h4 class="font-semibold">{node.name}</h4>
+          <span class="text-xs text-[var(--text-muted)]">{node.network}</span>
+        </div>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">{node.detail}</p>
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  const nodes = document.querySelectorAll<HTMLButtonElement>(".map .node");
+  nodes.forEach(node => node.addEventListener("click", () => {
+    nodes.forEach(button => {
+      const active = button === node;
+      button.setAttribute("aria-pressed", String(active));
+      document.getElementById(button.getAttribute("aria-controls")!)!.hidden = !active;
+    });
+  }));
+</script>
+<style>
+  .map {
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:198px 144px 122px;
+    background:radial-gradient(var(--border-strong) .8px,transparent 1px) center / 16px 16px var(--surface-subtle);
+  }
+  .map > svg path { stroke:var(--text-muted); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+  .map > svg .mesh { stroke:#548df5; stroke-dasharray:6 4; }
+  .map > svg .wake { stroke:#e59426; stroke-dasharray:3 5; }
+  @media (prefers-reduced-motion:no-preference) {
+    .mesh { animation:flow 3s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset:-30; } }
+  }
+  .net,.wol {position:absolute;transform:translate(-50%,-50%);left:50%;font-size:12px;font-weight:500;padding:3px 11px;border:1px solid var(--border-strong);border-radius:20px;background:var(--surface);white-space:nowrap}
+  .internet {top:28px}
+  .tailscale {top:187px;color:var(--tag-cv-text);background:var(--tag-cv-bg);border-color:#548df58c}
+  .lan {top:350px}
+  .wol {left:80.67%;top:365px;color:var(--tag-lab-text);background:var(--tag-lab-bg);border-color:#e594269c;padding:1px 6px}
+  .node {position:relative;place-self:center;display:flex;align-items:center;justify-content:center;gap:10px;width:min(90%,208px);height:72px;background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;cursor:pointer;text-align:left;box-shadow:0 2px 5px #00000008}
+  .node:last-child {grid-column:span 2;width:min(55%,232px);top:19px}
+  .node svg {color:var(--tag-cv-text)}
+  .node:nth-last-child(-n+3) svg {color:var(--tag-app-text)}
+  .node:last-child svg {color:var(--accent-highlight)}
+  .node[aria-pressed=true],.node:hover {border-color:var(--accent-highlight)}
+  .node[aria-pressed=true] {box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-highlight) 13%,transparent)}
+  strong,small {display:block;font-size:14px;line-height:1.45}
+  small {font-size:12px;color:var(--text-muted)}
+  @media(max-width:520px){
+    .node:not(:last-child){flex-direction:column;gap:2px;text-align:center;height:80px}
+    strong {font-size:13px}
+    .node:last-child {gap:4px}
+  }
+</style>
