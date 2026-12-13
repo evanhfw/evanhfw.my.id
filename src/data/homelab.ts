@@ -32,11 +32,19 @@ export const nodes = [
   },
 ];
 
-// Curated from running Docker images. Only public display names belong here.
-const [jakarta, singapore, home] = nodes.map(node => node.name);
-export const dockerHosts = [jakarta, singapore, home];
+// Curated public inventory of containerized and host services.
+const [jakarta, singapore, home, armbian] = nodes.map(node => node.name);
+const dockerHosts = [jakarta, singapore, home];
+export const serviceHosts = [...dockerHosts, armbian];
 
-export const serviceGroups = [
+type Service = {
+  name: string;
+  icon?: string;
+  description: string;
+  hosts: string[];
+};
+
+export const serviceGroups: { title: string; services: Service[] }[] = [
   {
     title: "Observability",
     services: [
@@ -49,12 +57,22 @@ export const serviceGroups = [
   {
     title: "Infrastructure & data",
     services: [
-      { name: "Caddy", icon: "caddy", description: "HTTPS reverse proxy", hosts: [singapore] },
+      { name: "Caddy", icon: "caddy", description: "HTTPS reverse proxy · Native on Jakarta and MyBook Z6, Docker on Singapore", hosts: dockerHosts },
       { name: "NGINX", icon: "nginx", description: "Web server", hosts: [home] },
       { name: "PostgreSQL", icon: "postgresql", description: "Relational databases", hosts: [singapore, home] },
       { name: "Redis", icon: "redis", description: "In-memory data store", hosts: dockerHosts },
       { name: "Mosquitto", icon: "mosquitto", description: "MQTT message broker", hosts: [home] },
       { name: "Syncthing", icon: "syncthing", description: "Peer-to-peer file sync", hosts: [jakarta, home] },
+    ],
+  },
+  {
+    title: "Host services",
+    services: [
+      { name: "Pi-hole", description: "Local DNS and network-wide ad blocking", hosts: [armbian] },
+      { name: "Wake-on-LAN", description: "Wakes the workstation over the home network", hosts: [armbian] },
+      { name: "Prometheus Node Exporter", icon: "prometheus", description: "Metrics from the Armbian host", hosts: [armbian] },
+      { name: "Portfolio metrics publisher", description: "Publishes dashboard snapshots on a schedule", hosts: [jakarta] },
+      { name: "Frigate watchdog", icon: "frigate", description: "Runs scheduled checks on Frigate", hosts: [home] },
     ],
   },
   {

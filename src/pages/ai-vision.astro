@@ -5,12 +5,12 @@ import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import PostItem from "../components/PostItem.astro";
-import { projects } from "../data/projects";
+import { findProjectCaseStudy, projects } from "../data/projects";
 import { site } from "../data/site";
 
 const cvProjects = projects.filter((p) => p.category === "cv");
 const cvPosts = (
-  await getCollection("posts", ({ data }) => !data.draft && data.category === "cv")
+  await getCollection("posts", ({ id, data }) => !findProjectCaseStudy(id) && !data.draft && data.category === "cv")
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
@@ -34,7 +34,7 @@ const cvPosts = (
       </div>
       <div class="flex flex-col gap-3.5">
         {cvProjects.map((project) => (
-          <ProjectCard project={project} showBadge={false} />
+          <ProjectCard project={project} />
         ))}
       </div>
     </section>

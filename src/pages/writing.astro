@@ -1,12 +1,13 @@
 ---
 import { getCollection } from "astro:content";
+import { findProjectCaseStudy } from "../data/projects";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import PostItem from "../components/PostItem.astro";
 import { site } from "../data/site";
 
-const posts = (await getCollection("posts", ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+const posts = (await getCollection("posts", ({ id, data }) => !findProjectCaseStudy(id) && (import.meta.env.DEV || !data.draft))).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 

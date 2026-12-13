@@ -79,7 +79,6 @@ export async function refresh() {
       online == null ? 'Unknown' : online ? 'Online' : i === 4 ? 'Offline on Tailscale' : 'Unreachable';
     const dot = document.querySelector<HTMLElement>(`[data-dot="${i}"]`);
     if (dot) dot.dataset.status = online == null ? 'unknown' : online ? 'up' : 'down';
-    document.querySelector(`[data-route="${i}"]`)?.classList.toggle('online', online === true);
     const percent = (n?: number | null) => (n == null ? '—' : n + '%');
     set(
       'hint="' + i + '"',

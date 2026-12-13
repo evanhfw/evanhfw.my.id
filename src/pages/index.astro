@@ -1,15 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import LabPreview from "../components/LabPreview.astro";
 import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import PostItem from "../components/PostItem.astro";
-import { projects } from "../data/projects";
+import { findProjectCaseStudy, projects } from "../data/projects";
 
 const featuredProjects = projects.filter((p) => p.featured);
-const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+const posts = (await getCollection("posts", ({ id, data }) => !findProjectCaseStudy(id) && !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 ---
@@ -17,11 +16,6 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
 <BaseLayout>
   <Intro />
   <TabNav active="overview" />
-
-  <LabPreview />
-  <a href="/homelab" class="mt-3 mb-8 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--accent-highlight)] hover:underline">
-    Explore my homelab <span aria-hidden="true">→</span>
-  </a>
 
   {featuredProjects.length > 0 && (
     <section class="mb-11">
@@ -32,7 +26,7 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
       </div>
       <div class="flex flex-col gap-3.5">
         {featuredProjects.map((project) => (
-          <ProjectCard project={project} showBadge={true} showPreview />
+          <ProjectCard project={project} />
         ))}
       </div>
     </section>

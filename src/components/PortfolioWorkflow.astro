@@ -1,0 +1,36 @@
+---
+interface Props { type: "writing" | "deployment" }
+const writing = Astro.props.type === "writing";
+const paths = writing
+  ? [["Obsidian", "Markdown draft"], ["Astro dev", "Local preview"], ["Dry run", "Check build"], ["Publish", "Push to main"]]
+  : [["Astro build", "dist/", "Static Assets"], ["Worker code", "Wrangler", "Metrics API"], ["Python script", "Tailscale + SSH", "Jakarta VPS"]];
+---
+<figure class:list={["workflow", { writing }]}>
+  {paths.map(([source, step, target]) => (
+    <div>
+      <strong>{source}</strong>
+      <span>{step}</span>
+      {target && <b>{target}</b>}
+    </div>
+  ))}
+  <figcaption>{writing ? "Publishing a Markdown post from Obsidian." : "The site, API, and publisher each have their own deployment path."}</figcaption>
+</figure>
+<style>
+  .workflow { padding: 1rem; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; }
+  .workflow div { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: .5rem; align-items: center; padding: .7rem 0; }
+  .workflow div + div { border-top: 1px solid var(--border); }
+  span { color: var(--text-secondary); font-size: 12px; text-align: center; }
+  b { color: var(--accent-highlight); }
+  b::before { content: "→ "; }
+  .writing { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .writing div { display: flex; flex-direction: column; gap: 0; position: relative; }
+  .writing div + div { border: 0; }
+  .writing div + div::before { content: "→"; position: absolute; left: -.4rem; color: var(--accent-highlight); }
+  figcaption { grid-column: 1 / -1; }
+  @media (max-width: 580px) {
+    .workflow { font-size: 13px; padding: .65rem; }
+    .writing { display: block; }
+    .writing div { flex-direction: row; justify-content: space-between; padding: .5rem .75rem; }
+    .writing div + div::before { content: "↓"; top: -.75rem; left: .75rem; }
+  }
+</style>
