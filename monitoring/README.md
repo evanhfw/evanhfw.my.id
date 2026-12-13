@@ -19,7 +19,9 @@ The scheduled handler measures the public portfolio from the environment executi
 
 ## Production
 
-Deploy the separate Worker using monitoring/wrangler.jsonc with a dedicated STATUS KV binding. Provide a unique high-entropy PUBLISH_TOKEN via Wrangler secret put. Verify unauthorized POST returns 401. Use the resulting HTTPS /api/status URL for PUBLISH_URL and the Pages build variable PUBLIC_STATUS_URL. Never expose the token in a public build variable.
+The separate portfolio-metrics Worker handles only https://evanhfw.my.id/api/status on the portfolio domain. The frontend uses the same-origin /api/status default. Leave PUBLIC_STATUS_URL unset for production. The root Wrangler configuration deploys the static site separately.
+
+Deploy metrics changes with `npx wrangler@4 deploy --config monitoring/wrangler.jsonc`. Keep the existing STATUS namespace to preserve probe history. The Worker secret PUBLISH_TOKEN must match the publisher token on Jakarta. Never expose the token in a public build variable. Verify unauthorized POST returns 401 and GET returns the latest snapshot.
 
 On Jakarta install publish.py under /opt/portfolio-metrics, the two units in /etc/systemd/system, and the four publisher variables in root-only /etc/portfolio-metrics.env (0600). Run systemctl daemon-reload, start portfolio-metrics.service and inspect the public JSON before enabling portfolio-metrics.timer with --now. Disable the timer to stop publication. The Worker probes the public homepage separately every five minutes. The probe is not independent of Cloudflare.
 

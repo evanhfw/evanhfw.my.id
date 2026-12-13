@@ -136,6 +136,7 @@ if 'PUBLISH_URL' in os.environ:
     if not url.startswith(('https://', 'http://127.0.0.1:')):
         raise ValueError('HTTPS required')
     req = urllib.request.Request(url, body, {'Content-Type': 'application/json',
+                                           'User-Agent': 'PortfolioMetrics/1.0 (+https://evanhfw.my.id/status)',
                                            'Authorization': 'Bearer ' + os.environ['PUBLISH_TOKEN']})
     with urllib.request.urlopen(req, timeout=15) as response:
         if response.status != 204:

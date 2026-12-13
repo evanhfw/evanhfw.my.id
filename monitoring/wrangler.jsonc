@@ -3,6 +3,7 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
+  "routes": [{ "pattern": "evanhfw.my.id/api/status", "zone_name": "evanhfw.my.id" }],
   "triggers": { "crons": ["*/5 * * * *"] },
-  "kv_namespaces": [{ "binding": "STATUS" }]
+  "kv_namespaces": [{ "binding": "STATUS", "id": "64db6dd40614482f81531a5f6ce93ea0" }]
 }
