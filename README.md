@@ -86,7 +86,7 @@ wrangler.jsonc               # Frontend static assets deployment
 
 ## Local development
 
-Use Node.js 22 or later and npm. CI builds the frontend with Node.js 22; the metrics deployment workflow uses Node.js 24.
+Use Node.js 24 and npm. The frontend CI and metrics deployment workflow both use Node.js 24.
 
 ```bash
 npm ci
