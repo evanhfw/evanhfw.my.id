@@ -1,8 +1,8 @@
 export const site = {
   name: "Evan Hanif Widiatama",
   role: "Backend & AI Engineer",
-  domain: "ehw.my.id",
-  url: "https://ehw.my.id",
+  domain: "evanhfw.my.id",
+  url: "https://evanhfw.my.id",
   description:
     "Backend & AI Engineer. I build backend systems and real-time computer vision pipelines.",
   avatar: "/images/avatar.jpg",
@@ -10,7 +10,6 @@ export const site = {
     { label: "GitHub", href: "https://github.com/evanhfw" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/evanhfw/" },
     { label: "Email", href: "mailto:evan.hanif.w@gmail.com" },
-    { label: "Status", href: "/status" },
   ],
   tabs: [
     { id: "overview", label: "Overview", href: "/" },

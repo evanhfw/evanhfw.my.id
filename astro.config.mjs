@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://ehw.my.id",
+  site: "https://evanhfw.my.id",
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],

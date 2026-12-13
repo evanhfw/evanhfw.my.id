@@ -123,7 +123,7 @@ Hubungkan repo GitHub melalui **Git integration** dan gunakan pengaturan berikut
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 
-Setelah integrasi aktif, setiap push ke `main` memicu deployment produksi. Periksa situs di alamat Pages sebelum menghubungkan domain `ehw.my.id`.
+Setelah integrasi aktif, setiap push ke `main` memicu deployment produksi. Periksa situs di alamat Pages sebelum menghubungkan domain `evanhfw.my.id`.
 
 <details>
 <summary>Analitik opsional dengan Umami</summary>

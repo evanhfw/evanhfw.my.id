@@ -5,10 +5,10 @@ const isPost = Astro.url.pathname.startsWith("/posts/");
 const Name = isPost ? "div" : "h1";
 ---
 
-<header class="flex items-center justify-between gap-2 pt-6 pb-4 sm:pt-10">
+<header class="flex items-center justify-between gap-2 pt-6 pb-4 sm:pt-10" transition:animate="none">
   <a href="/" class="flex items-center gap-3 sm:gap-4">
-    <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--text)] text-lg font-bold tracking-tighter text-[var(--bg)] sm:size-15 sm:rounded-2xl sm:text-2xl">
-      {site.avatar ? <img src={site.avatar} alt="" class="size-full object-cover" /> : <span>EW<span class="text-orange-500">.</span></span>}
+    <span transition:persist="site-avatar" aria-hidden="true" class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--text)] text-lg font-bold tracking-tighter text-[var(--bg)] sm:size-15 sm:rounded-2xl sm:text-2xl">
+      {site.avatar ? <img src={site.avatar} alt="" loading="eager" decoding="sync" class="size-full object-cover" /> : <span>EW<span class="text-orange-500">.</span></span>}
     </span>
     <div>
       <Name class:list={["font-semibold leading-tight tracking-[-0.035em]", isPost ? "text-lg" : "text-[clamp(17px,5.3vw,28px)]"]}>
@@ -35,13 +35,18 @@ const Name = isPost ? "div" : "h1";
 </style>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>("#themeToggle")!;
-  const root = document.documentElement;
-  button.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
-  button.addEventListener("click", () => {
-    const dark = root.dataset.theme !== "dark";
-    root.dataset.theme = dark ? "dark" : "light";
-    button.setAttribute("aria-pressed", String(dark));
-    localStorage.setItem("theme", root.dataset.theme);
+  document.addEventListener("astro:page-load", () => {
+    const button = document.querySelector<HTMLButtonElement>("#themeToggle");
+    if (!button) return;
+    const root = document.documentElement;
+    button.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+    if (button.dataset.bound) return;
+    button.dataset.bound = "true";
+    button.addEventListener("click", () => {
+      const dark = root.dataset.theme !== "dark";
+      root.dataset.theme = dark ? "dark" : "light";
+      button.setAttribute("aria-pressed", String(dark));
+      localStorage.setItem("theme", root.dataset.theme);
+    });
   });
 </script>

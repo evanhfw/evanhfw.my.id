@@ -19,6 +19,13 @@ const allTags = Array.from(
   <Intro />
   <TabNav active="writing" />
 
+  <section class="mb-7">
+    <h2 class="text-2xl font-semibold tracking-tight">Writing</h2>
+    <p class="mt-2 text-[15px] text-[var(--text-secondary)]">
+      Notes and write-ups on things I build, break, and learn along the way.
+    </p>
+  </section>
+
   {posts.length === 0 ? (
     <section class="mb-11 py-8 text-center">
       <h2 class="text-lg font-semibold tracking-tight">No articles yet</h2>
@@ -74,63 +81,75 @@ const allTags = Array.from(
   )}
 </BaseLayout>
 
-<script is:inline>
-  const searchInput = document.getElementById("writingSearchInput");
-  const tagButtons = document.querySelectorAll(".tag-filter-btn");
-  const postItems = document.querySelectorAll("[data-post-item]");
-  const emptyState = document.getElementById("emptyState");
+<script>
+  function initWritingFilter() {
+    const searchInput = document.getElementById("writingSearchInput") as HTMLInputElement | null;
+    if (!searchInput || searchInput.dataset.bound) return;
+    searchInput.dataset.bound = "true";
 
-  let activeTag = "all";
+    const tagButtons = document.querySelectorAll<HTMLButtonElement>(".tag-filter-btn");
+    const postItems = document.querySelectorAll<HTMLElement>("[data-post-item]");
+    const emptyState = document.getElementById("emptyState");
 
-  function filterPosts() {
-    const q = (searchInput?.value || "").trim().toLowerCase();
-    let visibleCount = 0;
+    let activeTag = "all";
 
-    postItems.forEach((item) => {
-      const title = item.getAttribute("data-title") || "";
-      const excerpt = item.getAttribute("data-excerpt") || "";
-      const tags = (item.getAttribute("data-tags") || "").split(",").filter(Boolean);
+    function filterPosts() {
+      const q = (searchInput?.value || "").trim().toLowerCase();
+      let visibleCount = 0;
 
-      const matchesTag = activeTag === "all" || tags.includes(activeTag);
-      const matchesQuery =
-        !q ||
-        title.includes(q) ||
-        excerpt.includes(q) ||
-        tags.some((t) => t.includes(q));
+      postItems.forEach((item) => {
+        const title = item.getAttribute("data-title") || "";
+        const excerpt = item.getAttribute("data-excerpt") || "";
+        const tags = (item.getAttribute("data-tags") || "").split(",").filter(Boolean);
 
-      const show = matchesTag && matchesQuery;
-      item.style.display = show ? "" : "none";
-      if (show) visibleCount++;
-    });
+        const matchesTag = activeTag === "all" || tags.includes(activeTag);
+        const matchesQuery =
+          !q ||
+          title.includes(q) ||
+          excerpt.includes(q) ||
+          tags.some((t) => t.includes(q));
 
-    if (emptyState) {
-      emptyState.classList.toggle("hidden", visibleCount > 0);
+        const show = matchesTag && matchesQuery;
+        item.style.display = show ? "" : "none";
+        if (show) visibleCount++;
+      });
+
+      if (emptyState) {
+        emptyState.classList.toggle("hidden", visibleCount > 0);
+      }
     }
+
+    searchInput.addEventListener("input", filterPosts);
+
+    tagButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTag = btn.getAttribute("data-tag") || "all";
+        tagButtons.forEach((b) => {
+          const isCurrent = b === btn;
+          b.classList.toggle("bg-[var(--accent)]", isCurrent);
+          b.classList.toggle("text-[var(--bg)]", isCurrent);
+          b.classList.toggle("bg-[var(--surface-subtle)]", !isCurrent);
+          b.classList.toggle("text-[var(--text-secondary)]", !isCurrent);
+        });
+        filterPosts();
+      });
+    });
   }
 
-  searchInput?.addEventListener("input", filterPosts);
+  document.addEventListener("astro:page-load", initWritingFilter);
 
-  tagButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeTag = btn.getAttribute("data-tag") || "all";
-      tagButtons.forEach((b) => {
-        const isCurrent = b === btn;
-        b.classList.toggle("bg-[var(--accent)]", isCurrent);
-        b.classList.toggle("text-[var(--bg)]", isCurrent);
-        b.classList.toggle("bg-[var(--surface-subtle)]", !isCurrent);
-        b.classList.toggle("text-[var(--text-secondary)]", !isCurrent);
-      });
-      filterPosts();
+  if (!(window as any).__writingKeyBound) {
+    (window as any).__writingKeyBound = true;
+    document.addEventListener("keydown", (e) => {
+      const searchInput = document.getElementById("writingSearchInput") as HTMLInputElement | null;
+      if (
+        searchInput &&
+        e.key === "/" &&
+        !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")
+      ) {
+        e.preventDefault();
+        searchInput.focus();
+      }
     });
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (
-      searchInput && e.key === "/" &&
-      !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")
-    ) {
-      e.preventDefault();
-      searchInput.focus();
-    }
-  });
+  }
 </script>

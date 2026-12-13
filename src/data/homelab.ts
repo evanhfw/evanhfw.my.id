@@ -2,27 +2,32 @@
 export const nodes = [
   {
     name: "Jakarta", role: "Monitoring VPS", network: "Public IP · Tailscale",
+    specs: "2 vCPU · 8 GB RAM · 80 GB · Ubuntu",
     detail: "Collects metrics and logs from the four always-on hosts. Grafana brings their health checks, resource usage and alerts together.",
     icon: "M3 4h18v13H3z M8 21h8 M12 17v4 M6 11h3l2-4 3 7 2-3h2",
   },
   {
     name: "Singapore", role: "Gateway VPS", network: "Public IP · Tailscale",
+    specs: "2 vCPU · 4 GB RAM · 70 GB · OpenCloudOS",
     detail: "Provides a public entry point for selected services. It also joins the same private network as the monitoring VPS and both home nodes.",
     icon: "M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1",
   },
   {
     name: "MyBook Z6", role: "Home server", network: "Home LAN · Tailscale",
+    specs: "Intel Core i3-1215U · 16 GB RAM · 512 GB SSD · NixOS",
     detail: "Runs the applications I keep available around the clock, including Docker workloads and local computer vision processing.",
     icon: "M4 5h16v14H4z M4 13h16 M7 16h1 M11 16h1",
   },
   {
     name: "Armbian", role: "DNS & power", network: "Home LAN · Tailscale",
+    specs: "FiberHome HG680-P (Amlogic S905X) · 4 core · 2 GB RAM · 8 GB eMMC · Armbian",
     detail: "Handles local DNS with Pi-hole and sends Wake-on-LAN packets from inside the home network when I need the workstation.",
     icon: "M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3",
   },
   {
-    name: "Ryzen 9 9900X", role: "On demand", network: "Home LAN · Wake-on-LAN",
-    detail: "My AMD workstation pairs a Ryzen 9 9900X with an NVIDIA GTX 1660. It can stay powered down while the other four nodes keep serving requests.",
+    name: "Workstation", role: "On demand", network: "Home LAN · Wake-on-LAN",
+    specs: "Ryzen 9 9900X · 32 GB RAM · GTX 1660 Super · 512 GB SSD · Windows 11 / WSL Ubuntu",
+    detail: "My AMD workstation pairs a Ryzen 9 9900X with an NVIDIA GTX 1660 Super. It can stay powered down while the other four nodes keep serving requests.",
     icon: "M13 2 4 14h7l-1 8 10-13h-8z",
   },
 ];

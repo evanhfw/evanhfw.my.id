@@ -8,7 +8,7 @@ readTime: "3 min read"
 draft: true
 ---
 
-The machine I want to use for a heavy workload is also the one I’m most comfortable switching off. My workstation has a Ryzen 9 9900X and a GTX 1660. Most of the time, the jobs I need running at home are much smaller. A DNS query shouldn’t need that workstation to be awake.
+The machine I want to use for a heavy workload is also the one I’m most comfortable switching off. My workstation has a Ryzen 9 9900X and a GTX 1660 Super. Most of the time, the jobs I need running at home are much smaller. A DNS query shouldn’t need that workstation to be awake.
 
 I split those responsibilities across five machines. Four stay on. The fifth wakes when I need it. The interesting part is what still works when I shut the biggest machine down.
 

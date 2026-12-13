@@ -17,6 +17,13 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
   <Intro />
   <TabNav active="overview" />
 
+  <section class="mb-7">
+    <h2 class="text-2xl font-semibold tracking-tight">Overview</h2>
+    <p class="mt-2 text-[15px] text-[var(--text-secondary)]">
+      A quick look at what I’m building, running, and writing about lately.
+    </p>
+  </section>
+
   {featuredProjects.length > 0 && (
     <section class="mb-11">
       <div class="mb-4.5 flex items-baseline justify-between">
