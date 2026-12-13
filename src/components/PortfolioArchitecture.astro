@@ -1,0 +1,75 @@
+---
+const nodes = [
+  { x: 28, y: 46, name: "Project content", detail: "Markdown and metadata" },
+  { x: 212, y: 46, name: "Prometheus", detail: "Host and container metrics" },
+  { x: 28, y: 116, name: "Astro build", detail: "Generates static pages" },
+  { x: 212, y: 116, name: "Python publisher", detail: "Runs every five minutes" },
+  { x: 28, y: 244, name: "Static Assets", detail: "Serves HTML and assets" },
+  { x: 212, y: 244, name: "Metrics Worker + KV", detail: "Serves the public snapshot", accent: true },
+];
+---
+
+<figure class="architecture">
+  <svg viewBox="0 0 384 408" role="img" aria-labelledby="architecture-title architecture-desc">
+    <title id="architecture-title">Portfolio and homelab architecture</title>
+    <desc id="architecture-desc">Astro builds static pages for Cloudflare. A Python publisher sends Prometheus snapshots to a Worker backed by KV. The browser retrieves pages from Static Assets and metrics from the Worker.</desc>
+    <defs>
+      <marker id="architecture-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--text-muted)" />
+      </marker>
+    </defs>
+
+    <g class="zone">
+      <rect x="16" y="16" width="168" height="156" rx="8" />
+      <rect x="200" y="16" width="168" height="156" rx="8" />
+      <rect x="16" y="214" width="352" height="86" rx="8" />
+    </g>
+    <g class="eyebrow">
+      <text x="28" y="34">SOURCE &amp; BUILD</text>
+      <text x="212" y="34">PRIVATE TAILNET</text>
+      <text x="28" y="232">CLOUDFLARE</text>
+    </g>
+
+    <g class="links" marker-end="url(#architecture-arrow)">
+      <path d="M100 90V113" />
+      <path d="M284 90V113" />
+      <path d="M100 160V241" />
+      <path d="M284 160V241" />
+      <path d="M100 288V327Q100 335 108 335H145Q153 335 153 343V355" />
+      <path d="M284 288V327Q284 335 276 335H239Q231 335 231 343V355" />
+    </g>
+    <g class="edge-label">
+      <text x="100" y="198">Static build</text>
+      <text x="284" y="198">HTTPS · Public snapshot</text>
+      <text x="100" y="319">HTML + assets</text>
+      <text x="284" y="319">GET /api/status · JSON</text>
+    </g>
+
+    {nodes.map(({ x, y, name, detail, accent }) => (
+      <g class:list={["node", { accent }]} transform={`translate(${x} ${y})`}>
+        <rect width="144" height="44" rx="6" />
+        <text x="72" y="19" class="name">{name}</text>
+        <text x="72" y="34" class="detail">{detail}</text>
+      </g>
+    ))}
+    <g class="node" transform="translate(114 358)">
+      <rect width="156" height="34" rx="6" />
+      <text x="78" y="22" class="name">Visitor’s browser</text>
+    </g>
+  </svg>
+  <figcaption>The browser fetches current metrics after the Homelab or Status page loads.</figcaption>
+</figure>
+
+<style>
+  .architecture { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 8px 8px 12px; }
+  svg { display: block; width: 100%; max-width: 36rem; margin-inline: auto; height: auto; }
+  .zone { fill: var(--surface-subtle); stroke: var(--border-strong); stroke-dasharray: 3 3; }
+  .eyebrow { font-size: 9px; font-weight: 700; letter-spacing: .11em; fill: var(--text-secondary); }
+  .links { fill: none; stroke: var(--text-muted); stroke-width: 1.15; }
+  .edge-label { text-anchor: middle; font-size: 10px; fill: var(--text-secondary); stroke: var(--surface); stroke-width: 5px; paint-order: stroke; }
+  .node rect { fill: var(--surface); stroke: var(--border-strong); }
+  .node text { text-anchor: middle; }
+  .name { font-size: 12px; font-weight: 650; fill: var(--text); }
+  .detail { font-size: 10px; fill: var(--text-secondary); }
+  .accent rect { fill: var(--tag-lab-bg); stroke: var(--accent-highlight); }
+</style>

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { findProjectCaseStudy } from "../data/projects";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
@@ -9,7 +10,7 @@ import SelectedServices from "../components/SelectedServices.astro";
 import { site } from "../data/site";
 
 const posts = (
-  await getCollection("posts", ({ data }) => data.category === "homelab" && (import.meta.env.DEV || !data.draft))
+  await getCollection("posts", ({ id, data }) => !findProjectCaseStudy(id) && data.category === "homelab" && (import.meta.env.DEV || !data.draft))
 ).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 <BaseLayout title={`Homelab — ${site.name}`} description="Two public VPS instances, two home servers and a workstation that wakes on demand. Explore the network and the services it runs.">

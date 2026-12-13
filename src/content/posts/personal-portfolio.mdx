@@ -1,0 +1,105 @@
+---
+title: "evanhfw.my.id — Personal Portfolio"
+lang: en
+excerpt: "How I build my portfolio with Astro, write in Obsidian, and show live homelab metrics on a static site."
+date: 2026-12-13
+category: apps
+tags: [astro, system-design, cloudflare-workers, portfolio]
+readTime: "5 min read"
+---
+
+import PortfolioWorkflow from "../../components/PortfolioWorkflow.astro";
+import PortfolioArchitecture from "../../components/PortfolioArchitecture.astro";
+
+In an early version of this site, visitors had to scroll past a network map, server specs, and CPU charts to reach my first project. When they opened the Homelab tab, they saw the same map again.
+
+I moved the interactive map to [Homelab](/homelab/). Each project now gets one sentence on the Overview page. Clicking the card opens a case study like this one.
+
+<figure>
+  <div style="display:grid;grid-template-columns:3fr 1fr;gap:2%;align-items:center">
+    <img src="/images/projects/portfolio-desktop.webp" alt="Desktop Overview with a featured project and recent writing" />
+    <img src="/images/projects/portfolio-mobile.webp" alt="Overview on a phone with a 390-pixel viewport" />
+  </div>
+  <figcaption>Desktop and mobile views of the same local build.</figcaption>
+</figure>
+
+## Why I chose Astro
+
+Most pages change only when I publish an article or add a project. Astro generates their HTML at build time. In the browser, I use JavaScript for interactions like searching articles, filtering services, and selecting a node on the network map.
+
+Server health changes much more often. I wanted fresh readings without rebuilding the site every five minutes, so I gave metrics their own publishing pipeline.
+
+## Tech stack
+
+| Layer | Technology | Role |
+| --- | --- | --- |
+| Frontend | Astro, TypeScript, Tailwind CSS | Build pages and style shared components |
+| Content | Astro Content Collections, Markdown, MDX | Validate metadata and render articles |
+| Hosting | Cloudflare Workers Static Assets, Wrangler | Serve the built site |
+| Monitoring | Prometheus, Python, Cloudflare Worker, KV | Collect and serve homelab metrics |
+| CI | GitHub Actions | Check the build and test the metrics pipeline |
+
+## From draft to publication
+
+<PortfolioWorkflow type="writing" />
+
+For a regular post, I start with a command like `npm run new:post -- setup-proxmox homelab`, then open the Markdown file in Obsidian. With `draft: true`, I can preview the article in Writing by running `npm run dev`. The production build skips drafts, though Git can still track the source files.
+
+When the article is ready, I set `draft: false` and run a final check.
+
+```sh
+npm run publish:post -- setup-proxmox --dry-run
+```
+
+The script builds the site, verifies that the article page exists, and lists the files it would publish. Removing `--dry-run` tells it to commit the article and its local attachments, then push to `main`.
+
+This case study uses MDX so I can embed Astro components for the diagrams. I commit the MDX file and its components together through Git.
+
+## System design
+
+<PortfolioArchitecture />
+
+On the left, Astro reads the project list and article content. An article slug connects the project card on Overview and Apps to its case study. Regular posts use the same article template and appear in Writing and the RSS feed.
+
+On the right, a Python publisher queries Prometheus over Tailscale. Every five minutes it sends a snapshot to a Cloudflare Worker. The snapshot includes host status, CPU and memory usage, and container counts. Internal addresses and container names stay on the private network.
+
+When someone opens Homelab or Status, the browser fetches the snapshot with `GET /api/status`. The portfolio can still load if the publisher stops. The challenge is making it clear when the numbers on screen are out of date.
+
+<figure>
+  <img src="/images/projects/portfolio-homelab.webp" alt="Network map with two cloud servers, two home devices, and a workstation that wakes over Wake-on-LAN" />
+  <figcaption>The network map in the local preview. On the Homelab page, select a machine to see its details.</figcaption>
+</figure>
+
+## Deployment
+
+<PortfolioWorkflow type="deployment" />
+
+Every pull request and push to `main` triggers CI. GitHub Actions builds the site, tests the Worker, and checks the syntax of the Python publisher and its shell deployment script.
+
+The root Wrangler configuration points to Astro’s `dist` directory. The metrics API has its own Wrangler configuration and workflow. I keep the same KV namespace across Worker releases to preserve historical readings.
+
+To deploy the publisher to the Jakarta VPS, GitHub Actions joins the tailnet temporarily and sends the script over SSH. A deployment helper runs the service to verify the release. If that check fails, the helper restores the previous script. A systemd timer schedules subsequent runs.
+
+## Performance
+
+I ran Lighthouse 13.8.0 against a locally served production build of the homepage using mobile emulation. The page scored **100 for Performance** and transferred **148 KiB**. Largest Contentful Paint was **1.4 seconds**, Cumulative Layout Shift was zero, and Total Blocking Time was 0 ms.
+
+![Local Lighthouse report for the homepage showing a performance score of 100](/images/projects/portfolio-audit.webp)
+
+The homepage loads thumbnails for the project and recent article. The full screenshots load when someone opens the case study. Network latency and Cloudflare caching can affect the results visitors see in production.
+
+## Running costs
+
+I track domain renewal and hosting separately from monitoring. The publisher shares the Jakarta VPS with other services, so I attribute only part of that server’s cost to the portfolio.
+
+At five-minute intervals, the publisher sends 288 snapshots a day. The Worker also checks the homepage 288 times a day. Over 30 days, that adds up to **8,640 snapshots and 8,640 homepage checks** if every scheduled run completes.
+
+The browser makes additional requests once a minute while the Status page is open. Reading this article generates no polling traffic. That difference makes page views alone a poor way to estimate the bill.
+
+## What stale data taught me
+
+If the publisher stops, the API can still return `200 OK` with the last numbers stored in KV. Looking at that response alone, I could easily assume every machine was healthy.
+
+The dashboard now checks the snapshot timestamp. After ten minutes, it flags the data as delayed. After thirty minutes, it hides the readings. That tells me when to check the publishing pipeline before concluding that a host has gone down.
+
+I cover the metrics pipeline in more detail in [How I Built a Public Status Page for a Private Homelab](/posts/public-status-page-private-homelab/).

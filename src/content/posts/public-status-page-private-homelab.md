@@ -5,7 +5,7 @@ date: 2026-12-13
 category: homelab
 tags: [observability, prometheus, cloudflare-workers, tailscale, ci-cd]
 readTime: "4 min read"
-projectId: homelab-status-dashboard
+projectId: personal-portfolio
 coverImage: "/images/projects/homelab-status.webp"
 coverCaption: "The public homelab dashboard shows host status, container counts, and CPU, RAM, and disk usage."
 draft: false

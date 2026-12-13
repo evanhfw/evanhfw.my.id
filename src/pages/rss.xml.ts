@@ -1,10 +1,11 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
+import { findProjectCaseStudy } from "../data/projects";
 import type { APIContext } from "astro";
 import { site } from "../data/site";
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+  const posts = (await getCollection("posts", ({ id, data }) => !findProjectCaseStudy(id) && !data.draft)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
   );
 
