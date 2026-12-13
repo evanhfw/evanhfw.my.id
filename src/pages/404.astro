@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../data/site";
+---
+
+<BaseLayout title={`404 — ${site.name}`} description="Page not found.">
+  <section class="my-14 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-10 text-center sm:px-8">
+    <p class="font-mono-code text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
+      404 · Not found
+    </p>
+    <h2 class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+      This page doesn’t exist
+    </h2>
+    <p class="mx-auto mt-2.5 max-w-md text-sm text-[var(--text-secondary)]">
+      The link may be outdated or the page has been moved.
+    </p>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--bg)] transition hover:opacity-90"
+      >
+        ← Back to overview
+      </a>
+      <a
+        href="/homelab"
+        class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 text-sm font-medium text-[var(--text)] transition hover:border-[var(--border-strong)]"
+      >
+        Homelab
+      </a>
+      <a
+        href="/writing"
+        class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2 text-sm font-medium text-[var(--text)] transition hover:border-[var(--border-strong)]"
+      >
+        Writing
+      </a>
+    </div>
+  </section>
+</BaseLayout>

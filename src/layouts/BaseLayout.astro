@@ -18,6 +18,11 @@ const {
   showProgress = false,
 } = Astro.props;
 
+const baseUrl = Astro.site ?? new URL(site.url);
+const canonicalUrl = new URL(Astro.url.pathname, baseUrl).toString();
+const socialImage = new URL(ogImage || site.avatar, baseUrl).toString();
+const twitterCard = ogImage ? "summary_large_image" : "summary";
+
 const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
 const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
 const enableUmami = Boolean(umamiScriptUrl && umamiWebsiteId && import.meta.env.PROD);
@@ -29,13 +34,20 @@ const enableUmami = Boolean(umamiScriptUrl && umamiWebsiteId && import.meta.env.
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
     <ClientRouter />
 
     {enableUmami && (
