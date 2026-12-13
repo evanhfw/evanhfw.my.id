@@ -1,0 +1,38 @@
+#!/bin/bash
+# Root-owned forced command. Accept one digest line and a bounded Python file.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd /opt/portfolio-metrics
+exec 9>/run/portfolio-metrics-deploy.lock
+flock -n 9
+umask 077
+tmp=$(mktemp .candidate.XXXXXXXX)
+trap 'rm -f "$tmp"' EXIT
+IFS= read -r -t 10 -n 65 digest
+[[ $digest =~ ^[0-9a-f]{64}$ ]]
+timeout 30 head -c 131073 > "$tmp"
+[[ -s $tmp && $(stat -c %s "$tmp") -le 131072 ]]
+echo "$digest  $tmp" | sha256sum --check --status
+# Compile untrusted input without executing it or granting the compiler privileges.
+runuser -u nobody -- python3 -I -c 'import sys; compile(sys.stdin.buffer.read(), "publish.py", "exec")' < "$tmp"
+chmod 644 "$tmp"
+unit=portfolio-metrics.service
+systemctl is-active --quiet portfolio-metrics.timer
+if cmp -s "$tmp" publish.py; then
+  systemctl start "$unit"
+  echo "Verified current publisher"
+  exit 0
+fi
+cp -p publish.py publish.py.previous
+rollback() {
+  cp -p publish.py.previous "$tmp"
+  mv -f "$tmp" publish.py
+  echo "Restored previous publisher" >&2
+  systemctl start "$unit"
+  exit 1
+}
+trap rollback HUP INT TERM
+mv -f "$tmp" publish.py
+systemctl restart "$unit" || rollback
+trap - HUP INT TERM
+echo "Publisher deployed and verified"

@@ -35,3 +35,13 @@ The public API includes per-node utilization, temperature where available, uptim
 
 Run node --test monitoring/worker.test.mjs to check the contract and history logic.
 The Worker also retains six hours of CPU, RAM and disk samples, up to ten host and container changes over 24 hours, and exposes seven days of HTTP timings. Deploy the Worker alongside the site. Existing publishers need no changes.
+
+## Continuous deployment
+
+GitHub Actions deploys from main only. Use the Actions tab to run either workflow manually on main. Changing articles, UI, tests or documentation does not deploy monitoring. A workflow checks that its sources still match main before deployment.
+
+- Changes to worker.mjs or wrangler.jsonc run metrics-worker.yml. The metrics-worker environment holds CLOUDFLARE_ACCOUNT_ID as a variable and CLOUDFLARE_API_TOKEN as a secret. Scope the token to Workers Scripts edit for the account, Workers Routes edit and Zone read for the portfolio zone. Keep PUBLISH_TOKEN in Cloudflare and on the server only.
+- Changes to publish.py run publisher.yml. The metrics-publisher environment holds TS_CLIENT_ID and TS_AUDIENCE as variables, plus DEPLOY_SSH_KEY, DEPLOY_HOST (tailnet IPv4) and DEPLOY_KNOWN_HOSTS as secrets. Pin the Ed25519 host key through an existing trusted session. Restrict both environments to the main branch.
+- Configure Tailscale OpenID Connect with issuer https://token.actions.githubusercontent.com and the repository's immutable subject prefix from the GitHub Actions OIDC customization API followed by `:environment:metrics-publisher`. Require ref `refs/heads/main`. Grant auth_keys write for tag:portfolio-ci only. Allow that tag to reach only publisher TCP 22. Check for overlapping wildcard rules.
+
+The portfolio-deploy system account uses a root-owned authorized_keys file with restrict, a tailnet source restriction and forced command /usr/bin/sudo -n /usr/local/sbin/deploy-portfolio-metrics. Sudo permits only that root-owned command without arguments. Install deploy-publisher there manually after review, mode 0755. Systemd units and the helper are outside automatic deployment. The helper checks the digest, compiles as nobody, atomically replaces publish.py, and restores publish.py.previous on service failure. Deploy access allows running code with publisher service credentials, so review changes to main carefully. Revert the relevant commit on main to roll back a successful release.

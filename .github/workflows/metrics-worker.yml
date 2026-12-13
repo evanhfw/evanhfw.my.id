@@ -1,0 +1,45 @@
+name: Deploy metrics Worker
+on:
+  push:
+    branches: [main]
+    paths: [monitoring/worker.mjs, monitoring/wrangler.jsonc]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: metrics-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: metrics-worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test monitoring/worker.test.mjs
+      - name: Check current production sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in monitoring/worker.mjs monitoring/wrangler.jsonc; do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=main" --jq .sha)" = "$(git hash-object "$file")"
+          done
+      - name: Deploy portfolio-metrics
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.173.1 deploy --config monitoring/wrangler.jsonc --keep-vars
+      - name: Check endpoint and write protection
+        run: |
+          url=https://evanhfw.my.id/api/status
+          curl -fsS --retry 3 --max-time 15 "$url" | jq -e '.probe.days | length == 30'
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -X POST "$url")" = 401
