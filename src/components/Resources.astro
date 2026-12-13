@@ -1,0 +1,15 @@
+---
+import Plot from './Plot.astro';
+const {i}=Astro.props;
+---
+<div class="col-span-2 grid grid-cols-3 gap-3 sm:col-span-1">
+  {["CPU","RAM","Disk"].map((key,j)=>(
+    <div class="text-xs tabular-nums">
+      {key} <span class="float-right" data-value={key.toUpperCase()+i}>—</span>
+      <Plot mini id={key.toUpperCase()+i} label={key+" · 6 hours"} colors={["#3b82f6 #a78bfa #14b8a6".split(" ")[j]]}/>
+      <div class="h-1 overflow-hidden rounded-full bg-[var(--border)]">
+        <div data-bar={key.toUpperCase()+i} class:list={["h-full w-0 motion-safe:transition-all",["bg-blue-500","bg-violet-400","bg-teal-500"][j]]}></div>
+      </div>
+    </div>
+  ))}
+</div>

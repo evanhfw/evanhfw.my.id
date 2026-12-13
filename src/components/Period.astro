@@ -1,0 +1,10 @@
+---
+const {id,label}=Astro.props;
+---
+<div data-range={id} role="group" aria-label={label} class="inline-flex rounded-lg bg-[var(--surface-subtle)] p-1 text-xs">
+  {[6,24,168].map(h=><button type="button" value={h} aria-pressed={h===24}>{h===168?"7D":h+"H"}</button>)}
+</div>
+<style>
+button {cursor:pointer;padding:4px 9px;color:var(--text-muted);border-radius:6px}
+button[aria-pressed=true]{color:var(--text);background:var(--surface);box-shadow:0 1px 4px #0002}
+</style>

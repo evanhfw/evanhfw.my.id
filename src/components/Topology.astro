@@ -1,4 +1,5 @@
 ---
+import Resources from "./Resources.astro";
 import { nodes } from "../data/homelab";
 ---
 <section aria-label="Interactive network topology" class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
@@ -8,6 +9,7 @@ import { nodes } from "../data/homelab";
       <path class="mesh" d="M150 99V187H450V99 M150 187V270 M450 187V270 M300 187V350"/>
       <path d="M150 270V350H450V270 M300 350V422"/>
       <path class="wake" d="M484 270V410Q484 422 472 422H356"/>
+      {["M150 99V187H300","M450 99V187H300","M150 270V187H300","M450 270V187H300","M300 422V187"].map((d,i)=><path class:list={["route",{selected:i===4}]} data-route={i} d={d}/>)}
     </svg>
     <span class="net internet">Public internet</span>
     <span class="net tailscale">Tailscale mesh</span>
@@ -16,6 +18,7 @@ import { nodes } from "../data/homelab";
     {nodes.map((node, i) => (
       <button type="button" class="node" aria-controls={`node-${i}`} aria-pressed={i===4}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d={node.icon}/></svg>
+        <i data-dot={i}></i><span data-hint={i} class="hint">Unknown</span>
         <span><strong>{node.name}</strong><small>{node.role}</small></span>
       </button>
     ))}
@@ -34,6 +37,12 @@ import { nodes } from "../data/homelab";
             </span>
           ))}
         </div>
+        <div class="mt-4 text-xs text-[var(--text-muted)]">
+          {i===4 ? <span data-ws>Tailnet state unknown</span> : <>
+            <p class="mb-3"><span data-state={i}>Unknown</span> <span data-uptime={i}></span> · 6h history</p>
+            <Resources i={i}/>
+          </>}
+        </div>
         <p class="mt-2.5 text-sm text-[var(--text-secondary)]">{node.detail}</p>
       </div>
     ))}
@@ -47,7 +56,8 @@ import { nodes } from "../data/homelab";
       if (node.dataset.bound) return;
       node.dataset.bound = "true";
       node.addEventListener("click", () => {
-        nodes.forEach(button => {
+        nodes.forEach((button,i) => {
+          document.querySelector(`[data-route="${i}"]`)?.classList.toggle("selected",button===node);
           const active = button === node;
           button.setAttribute("aria-pressed", String(active));
           document.getElementById(button.getAttribute("aria-controls")!)!.hidden = !active;
@@ -57,6 +67,21 @@ import { nodes } from "../data/homelab";
   });
 </script>
 <style>
+  .map > svg .route {stroke:var(--accent-highlight);stroke-width:3;opacity:0}
+  .map > svg .selected {opacity:.85}
+  .node i{position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--border-strong)}
+  .node i[data-status=up]{background:#16a34a}
+  .node i[data-status=down]{background:#d99525}
+  .node:last-child i[data-status=down]{background:transparent;box-shadow:3px 2px #8493b2}
+  .hint{display:none;position:absolute;bottom:calc(100% + 5px);background:var(--text);color:var(--surface);font-size:11px;padding:5px 9px;border-radius:7px;z-index:3;text-align:center;width:100%}
+  .node:nth-last-child(n+4) .hint{bottom:auto;top:calc(100% + 5px)}
+  .node:is(:hover,:focus-visible) .hint{display:block}
+  @media(prefers-reduced-motion:no-preference){
+    .map > svg .selected.online{stroke-dasharray:7 13;animation:packet 1.6s linear infinite}
+    .node i[data-status=up]{animation:pulse 2.6s ease-in-out infinite}
+    @keyframes packet{to{stroke-dashoffset:-40}}
+    @keyframes pulse{50%{box-shadow:0 0 0 4px #16a34a30}}
+  }
   .map {
     position:relative;
     display:grid;
@@ -68,8 +93,7 @@ import { nodes } from "../data/homelab";
   .map > svg .mesh { stroke:#548df5; stroke-dasharray:6 4; }
   .map > svg .wake { stroke:#e59426; stroke-dasharray:3 5; }
   @media (prefers-reduced-motion:no-preference) {
-    .mesh { animation:flow 3s linear infinite; }
-    @keyframes flow { to { stroke-dashoffset:-30; } }
+    .node {transition:border-color .2s,box-shadow .2s}
   }
   .net,.wol {position:absolute;transform:translate(-50%,-50%);left:50%;font-size:12px;font-weight:500;padding:3px 11px;border:1px solid var(--border-strong);border-radius:20px;background:var(--surface);white-space:nowrap}
   .internet {top:28px}

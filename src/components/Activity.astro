@@ -1,4 +1,6 @@
 ---
+import Plot from "./Plot.astro";
+import Period from "./Period.astro";
 import { nodes } from "../data/homelab";
 const hosts = [
   { index: 2, color: "#3b82f6" },
@@ -25,50 +27,37 @@ const hosts = [
     ))}
   </dl>
   <p class="mt-3" data-restarts>24h restart estimate unavailable</p>
-  <details class="mt-4 border-t border-[var(--border)] pt-3">
+  <details open class="mt-4 border-t border-[var(--border)] pt-3">
     <summary class="cursor-pointer text-sm font-medium">Running containers · 7 days</summary>
     <p class="mt-2" data-history>Waiting for hourly samples.</p>
-    <svg class="my-2 h-20 w-full border-b border-[var(--border)] text-blue-500" viewBox="0 0 600 80" preserveAspectRatio="none" role="img" aria-label="Combined running containers at hourly intervals">
-      <path data-running fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    </svg>
+    <Plot id="running" label="Hourly container count" colors={["#3b82f6"]}/>
     <p class="flex justify-between"><span>7 days ago</span><span>Last full hour</span></p>
   </details>
 </section>
 <section class="panel">
   <div class="flex items-center justify-between">
     <h3>Network traffic</h3>
-    <select data-window aria-label="Network period" class="rounded-lg bg-[var(--surface-subtle)] p-2 text-xs">
-      <option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="168">7 days</option>
-    </select>
+    <Period id="network" label="Network period"/>
   </div>
   <div class="my-3 flex gap-5 text-sm font-medium tabular-nums">
     <span><b class="text-blue-500">↓</b> <span data-rx>—</span></span>
     <span><b class="text-teal-500">↑</b> <span data-tx>—</span></span>
   </div>
-  <svg class="h-32 w-full" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Hourly received and transmitted traffic across four hosts">
-    <path d="M0 4H600M0 60H600M0 116H600" stroke="var(--border)" stroke-dasharray="4 4"/>
-    {["rx","tx"].map((key,i)=><path data-line={key} stroke={i?"#14b8a6":"#3b82f6"} fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>)}
-  </svg>
+  <Plot id="network" label="Hourly downloads and uploads" colors={["#3b82f6","#14b8a6"]}/>
   <div data-scale class="mb-3 flex justify-between text-xs text-[var(--text-muted)]"></div>
   <p data-coverage>No hourly samples available.</p>
   <p>Estimated traffic on physical interfaces, including transfers between hosts.</p>
 </section>
 <section class="panel">
   <h3>Workstation activity</h3>
-  <div data-week class="my-4 grid grid-cols-7 gap-2">
-    {Array.from({length:7},()=>(
-      <div class="text-center text-xs">
-        <div class="relative mb-2 h-16 overflow-hidden rounded-md bg-[var(--surface-subtle)]">
-          <div class="absolute inset-x-0 bottom-0 bg-[var(--border-strong)]" data-observed></div>
-          <div class="absolute inset-x-0 bottom-0 bg-[var(--accent-highlight)]" data-connected></div>
-        </div>
-        <span>—</span>
-      </div>
-    ))}
-  </div>
-  <div class="mb-2 flex justify-between text-xs text-[var(--text-muted)]"><span>7 days ago</span><span>Latest sample</span></div>
+  <p class="mt-3">Daily connection time · Last 7 days</p>
+  <div data-week class="my-2 grid grid-cols-7 gap-1"></div>
+  <p class="mt-4">Connection pattern by hour · WIB</p>
+  <div data-hours class="my-2 grid grid-cols-24 gap-0.5"></div>
+  <p class="flex justify-between"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></p>
+  <p class="my-3" data-inspect>Choose a block to inspect coverage.</p>
   <div class="mb-2 text-sm tabular-nums" data-runtime>Waiting for tailnet observations</div>
-  <p>Seven rolling 24-hour periods. Orange shows time on Tailscale, gray shows observed offline time. A reconnect does not confirm a Wake-on-LAN event.</p>
+  <p>Darker orange means more connected minutes. Gray means offline, dashed means no data. Hourly blocks combine all seven days. Reconnects can happen without a wake request.</p>
 </section>
 <style>
   .panel { margin-top:1.25rem; padding:clamp(16px,3vw,22px); background:var(--surface); border:1px solid var(--border); border-radius:16px; }

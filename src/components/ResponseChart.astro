@@ -1,19 +1,20 @@
+---
+import Plot from "./Plot.astro";
+import Period from "./Period.astro";
+---
 <section class="my-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
   <h3 class="font-semibold">Portfolio availability</h3>
   <p data-check class="my-2 text-sm text-[var(--text-secondary)]">No HTTP checks available.</p>
   <div class="flex gap-1">
-    {Array.from({length:30},()=> <span data-day class="h-6 flex-1 rounded-sm bg-[var(--border)]"></span>)}
+    {Array.from({length:30},()=> <button type="button" data-day class="h-6 flex-1 rounded-sm bg-[var(--border)]"></button>)}
   </div>
   <div class="mt-1 flex justify-between text-xs text-[var(--text-muted)]"><span>30 days ago</span><span>Latest check</span></div>
-  <p class="mt-2 text-xs text-[var(--text-muted)]">Each bar covers 24 hours. Amber marks a failed check. Gray means no data. Uptime counts recorded checks only.</p>
+  <p class="mt-2 text-xs text-[var(--text-muted)]"><span data-day-info></span> Each bar covers 24 hours. Amber marks a failed check. Gray means no data. Uptime counts recorded checks only.</p>
   <div class="mt-6 flex items-center justify-between">
     <h3 class="font-semibold">Response time</h3>
-    <select aria-label="Response time period" class="rounded-lg bg-[var(--surface-subtle)] p-2 text-xs" data-period>
-      <option value="24">24 hours</option><option value="6">6 hours</option>
-    </select>
+    <Period id="response" label="Response period"/>
   </div>
   <p data-speed class="my-2 text-xs text-[var(--text-muted)]">Waiting for successful checks</p>
-  <svg viewBox="0 0 576 108" class="h-28 w-full border-b border-[var(--border)] text-[var(--accent-highlight)]" preserveAspectRatio="none" role="img" aria-label="Homepage HTTP response time in milliseconds">
-    <path data-trend stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>
-  </svg>
+  <Plot id="response" label="HTTP response time in milliseconds"/>
+  <p class="flex justify-between text-xs text-[var(--text-muted)]"><span data-start></span><span>Latest check</span></p>
 </section>

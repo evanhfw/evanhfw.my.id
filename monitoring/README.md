@@ -27,10 +27,11 @@ On Jakarta install publish.py under /opt/portfolio-metrics, the two units in /et
 
 ## Measurements and privacy
 
-Set WORKSTATION to the short MagicDNS name to enable peer observations. The publisher must have read access to the local Tailscale status command. It publishes current connectivity and hours since last seen. The Worker keeps seven days of five-minute observations with the snapshot in KV. Its public response exposes only daily totals and reconnect counts for that history. Missing slots never count as offline. A tailnet reconnect is not a power event.
+Set WORKSTATION to the short MagicDNS name to enable peer observations. The publisher must have read access to the local Tailscale status command. It publishes current connectivity and hours since last seen. The Worker keeps seven days of five-minute observations with the snapshot in KV. Its public response exposes daily totals, weekly totals by hour of day (WIB), and reconnect counts for that history. Missing slots never count as offline. A tailnet reconnect is not a power event.
 
 Optional PromQL variables must return a single scalar or series. GPU_QUERY is utilization in percent, POWER_QUERY is watts, ENERGY_KWH_QUERY is energy consumed over 24 hours in kWh, and WAKE_COUNT_QUERY is a whole number of confirmed wake requests over seven days. Leave these unset when no trustworthy meter or event counter exists.
 
 The public API includes per-node utilization, temperature where available, uptime, per-host running container counts, hourly totals for three Docker hosts, estimated 24-hour restarts from Prometheus counter increases, and hourly network totals for the last 168 completed hours. Hourly network totals require samples for all four hosts and include traffic between hosts. Hostnames, addresses, container names and raw peer history must stay private. Only the public portfolio has an HTTP probe.
 
 Run node --test monitoring/worker.test.mjs to check the contract and history logic.
+The Worker also retains six hours of CPU, RAM and disk samples, up to ten host and container changes over 24 hours, and exposes seven days of HTTP timings. Deploy the Worker alongside the site. Existing publishers need no changes.

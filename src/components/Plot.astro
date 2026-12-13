@@ -1,0 +1,26 @@
+---
+const {id,label,colors=["var(--accent-highlight)"],mini=false}=Astro.props;
+---
+<div data-plot={id} class:list={["plot",{mini}]} aria-label={label} role="group">
+  <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+    {!mini && <path d="M0 4H600M0 60H600M0 116H600" stroke="var(--border)" stroke-dasharray="4 4"/>}
+    {colors.map((color:string,i:number)=>(
+      <g style={{color}}>
+        <defs><linearGradient id={id+i} x2="0" y1={i?"100%":"0"} y2={i?"0":"100%"}>
+          <stop stop-color="currentColor" stop-opacity=".36"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+        </linearGradient></defs>
+        <path data-area fill={`url(#${id+i})`}/>
+        <path data-stroke fill="none" stroke="currentColor" stroke-width={mini?1.5:2} stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </g>
+    ))}
+  </svg>
+  <div hidden data-guide><output></output></div>
+</div>
+<style>
+  .plot{position:relative;height:138px;margin:14px 0 6px;touch-action:pan-y;cursor:crosshair}
+  .mini{height:34px;margin:6px 0}
+  svg{width:100%;height:100%;overflow:visible}
+  [data-guide]{position:absolute;inset:0 auto 0 0;border-left:1px solid var(--text-muted);pointer-events:none;z-index:5}
+  output{position:absolute;bottom:100%;background:var(--text);color:var(--surface);border-radius:7px;font:12px/1.5 system-ui;white-space:pre;padding:6px 10px}
+</style>

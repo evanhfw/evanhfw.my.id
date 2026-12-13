@@ -60,3 +60,22 @@ test('host distribution agrees with total and preserves missing readings',()=>{
   assert.throws(()=>sanitize({...data,containerHistory:Array(168).fill(0.5)},now));
   assert.equal(sanitize({...data,containers:null,byHost:[1,2,null]},now).containers,null);
 });
+
+test('resource history preserves gaps and events require adjacent observations',async()=>{
+  const {trends}=await import('./worker.mjs');
+  const first=sanitize(input,now);
+  const next={...first,updatedAt:new Date(now+300000).toISOString(),containers:2};
+  const previous={...first,...trends(null,first)};
+  const result=trends(previous,next);
+  assert.equal(result.events[0].to,2);
+  assert.equal(trends({...next,...result},next).readings.length,2);
+  assert.equal(trends(previous,{...next,updatedAt:new Date(now+900000).toISOString()}).events.length,0);
+  assert.equal(activity([],{...first,workstation:true}).hours.reduce((n,h)=>n+h.online,0),5);
+});
+
+test('report HTTP transitions only across adjacent checks and retain seven days',()=>{
+  const summary=summarize([[0,40],[2012,22],[2013,null],[2015,10]]);
+  assert.equal(summary.samples.length,2016);
+  assert.equal(summary.samples[0],40);
+  assert.deepEqual(summary.changes,[{time:2013*300000,ok:false}]);
+});

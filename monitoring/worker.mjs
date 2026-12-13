@@ -38,20 +38,40 @@ export function sanitize(data, now) {
     rx:series(data.rx), tx:series(data.tx)};
 }
 
-// Keep raw five-minute samples private. Only expose daily totals.
+// Keep raw five-minute samples private. Aggregate by day and by hour of day across the week.
 export function activity(previous, snapshot) {
   const slot = Math.floor(Date.parse(snapshot.updatedAt)/interval);
   const slots = (previous ?? []).filter(([s])=>s > slot-2016 && s < slot);
   if (snapshot.workstation != null) slots.push([slot,snapshot.workstation]);
   const week = Array.from({length:7},()=>({online:0,observed:0}));
+  const hours = Array.from({length:24},()=>({online:0,observed:0}));
   let joins = 0;
   slots.forEach(([s,up],i)=>{
     const day = week[6-Math.floor((slot-s)/288)];
+    const hour = hours[(Math.floor(s/12)+7)%24]; // Jakarta
+    hour.observed += 5;
+    if (up) hour.online += 5;
     day.observed += 5;
     if (up) day.online += 5;
     if (up && slots[i-1]?.[0]===s-1 && !slots[i-1][1]) joins++;
   });
-  return {slots,week,joins};
+  return {slots,week,hours,joins};
+}
+
+// Store only the sanitized readings. A missing slot breaks the trend.
+export function trends(previous, snapshot) {
+  const slot = Math.floor(Date.parse(snapshot.updatedAt)/interval);
+  const readings = (previous?.readings ?? []).filter(([s])=>s>slot-72 && s<slot);
+  readings.push([slot,snapshot.nodes.map(n=>[n.cpu,n.ram,n.disk])]);
+  const events = (previous?.events ?? []).filter(e=>e.time>(slot-288)*interval);
+  if (previous && Date.parse(snapshot.updatedAt)-Date.parse(previous.updatedAt)<=interval*2) {
+    const change = (key,from,to)=>{
+      if(from!=null && to!=null && from!==to) events.unshift({time:Date.parse(snapshot.updatedAt),key,from,to});
+    };
+    change('containers',previous.containers,snapshot.containers);
+    snapshot.nodes.forEach((n,i)=>change(i,previous.nodes[i].online,n.online));
+  }
+  return {readings, events:events.slice(0,10)};
 }
 
 export function record(history, now, ms) {
@@ -63,15 +83,21 @@ export function summarize(history) {
   if (!history?.length) return null;
   const last = history.at(-1)[0];
   const days = Array.from({length:30}, () => ({checks:0, passed:0}));
-  const samples = Array(288).fill(null);
+  const changes = [];
+  let previous;
+  const samples = Array(2016).fill(null);
   for (const [slot, ms] of history) {
     const age = last - slot;
     const day = days[29 - Math.floor(age / 288)];
+    if (age < 288 && previous?.slot === slot-1 && previous.ok !== (ms !== null)) {
+      changes.push({time:slot*interval,ok:ms !== null});
+    }
+    previous={slot,ok:ms !== null};
     day.checks++;
     if (ms !== null) day.passed++;
-    if (age < 288) samples[287 - age] = ms;
+    if (age < samples.length) samples[samples.length-1-age] = ms;
   }
-  return {days, samples, checkedAt:new Date(last * interval).toISOString()};
+  return {days, samples, changes:changes.slice(-6), checkedAt:new Date(last * interval).toISOString()};
 }
 
 export default {
@@ -89,7 +115,12 @@ export default {
     if (new URL(request.url).pathname !== '/api/status') return new Response(null,{status:404});
     if (request.method === 'GET') {
       const [stored, history] = await Promise.all(['snapshot','history'].map(key => env.STATUS.get(key,'json')));
-      const {slots, ...snapshot} = stored ?? {};
+      const {slots, readings, ...snapshot} = stored ?? {};
+      if (readings?.length) {
+        const end = readings.at(-1)[0];
+        snapshot.resources = Array(72).fill(null);
+        for (const [slot,values] of readings) snapshot.resources[71+slot-end]=values;
+      }
       return Response.json({snapshot:stored ? snapshot : null, probe:summarize(history)}, {headers:{
         'Access-Control-Allow-Origin':'*', 'Cache-Control':'public, max-age=30'
       }});
@@ -103,7 +134,7 @@ export default {
     catch { return new Response(null,{status:400}); }
     const previous = await env.STATUS.get('snapshot','json');
     if (Date.parse(previous?.updatedAt) > Date.parse(snapshot.updatedAt)) return new Response(null,{status:409});
-    await env.STATUS.put('snapshot',JSON.stringify({...snapshot,...activity(previous?.slots,snapshot)}));
+    await env.STATUS.put('snapshot',JSON.stringify({...snapshot,...activity(previous?.slots,snapshot),...trends(previous,snapshot)}));
     return new Response(null,{status:204});
   }
 };

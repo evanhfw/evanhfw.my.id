@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Resources from "../components/Resources.astro";
 import Activity from "../components/Activity.astro";
 import LabStats from "../components/LabStats.astro";
 import ResponseChart from "../components/ResponseChart.astro";
@@ -21,21 +22,16 @@ import { nodes } from "../data/homelab";
           <div class="text-xs"><span data-state={i}>Unknown</span>
             <p data-uptime={i} class="text-[var(--text-muted)]"></p>
           </div>
-          <div class="col-span-2 grid grid-cols-3 gap-3 sm:col-span-1">
-            {["CPU","RAM","Disk"].map((key,j)=>(
-              <div class="text-xs tabular-nums">
-                {key} <span class="float-right" data-value={key.toUpperCase()+i}>—</span>
-                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-                  <div data-bar={key.toUpperCase()+i} class:list={["h-full w-0",["bg-blue-500","bg-violet-400","bg-teal-500"][j]]}></div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Resources i={i}/>
         </>}
       </div>
     ))}
   </div>
-  <p class="mt-3 text-xs text-[var(--text-muted)]">Online means the monitoring server can reach the node exporter. Disk shows root filesystem usage.</p>
+  <p class="mt-3 text-xs text-[var(--text-muted)]">Charts show the past 6 hours. Online means the monitoring server can reach the node exporter. Disk shows root filesystem usage.</p>
+  <section class="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+    <h3 class="font-semibold">Recent activity</h3>
+    <ol class="mt-3 space-y-2 text-sm tabular-nums" data-feed></ol>
+  </section>
   <Activity />
   <ResponseChart />
   <h3 class="font-semibold">Incident history</h3>
