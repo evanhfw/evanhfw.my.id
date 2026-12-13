@@ -1,0 +1,27 @@
+---
+import { nodes } from "../data/homelab";
+---
+<div data-lab>
+  <dl class="grid grid-cols-3 divide-x divide-[var(--border)] bg-[var(--surface)] py-3">
+    {["Hosts online","Containers","Site uptime"].map((label,i)=>(
+      <div class="flex flex-col-reverse px-2 sm:px-5">
+        <dt data-site-label={i===2 ? "true" : undefined} class="text-xs text-[var(--text-muted)]">{label}</dt>
+        <dd data-stat={i} class="text-lg font-semibold tabular-nums sm:text-xl">—</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="px-3 pb-3 text-xs text-[var(--text-muted)] sm:px-5" data-age>
+    {nodes.length} nodes · Live metrics unavailable
+  </p>
+</div>
+<script>
+  import { refresh } from '../scripts/status';
+  let timer: number;
+  document.addEventListener('astro:page-load', () => {
+    clearInterval(timer);
+    if (!document.querySelector('[data-lab]')) return;
+    refresh();
+    timer = window.setInterval(refresh, 60000);
+  });
+  document.addEventListener('astro:before-swap', () => clearInterval(timer));
+</script>

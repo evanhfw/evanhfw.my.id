@@ -1,0 +1,14 @@
+[Unit]
+Description=Send sanitized portfolio metrics
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+EnvironmentFile=/etc/portfolio-metrics.env
+ExecStart=/usr/bin/python3 /opt/portfolio-metrics/publish.py
+TimeoutStartSec=180

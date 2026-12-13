@@ -7,11 +7,11 @@ const Name = isPost ? "div" : "h1";
 
 <header class="flex items-center justify-between gap-2 pt-6 pb-4 sm:pt-10" transition:animate="none">
   <a href="/" class="flex items-center gap-3 sm:gap-4">
-    <span transition:persist="site-avatar" aria-hidden="true" class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--text)] text-lg font-bold tracking-tighter text-[var(--bg)] sm:size-15 sm:rounded-2xl sm:text-2xl">
+    <span transition:persist="site-avatar" aria-hidden="true" class="grid size-13 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--text)] text-lg font-bold tracking-tighter text-[var(--bg)] sm:size-18 sm:rounded-2xl sm:text-2xl">
       {site.avatar ? <img src={site.avatar} alt="" loading="eager" decoding="sync" class="size-full object-cover" /> : <span>EW<span class="text-orange-500">.</span></span>}
     </span>
     <div>
-      <Name class:list={["font-semibold leading-tight tracking-[-0.035em]", isPost ? "text-lg" : "text-[clamp(17px,5.3vw,28px)]"]}>
+      <Name class:list={["font-semibold leading-tight tracking-[-0.035em]", isPost ? "text-lg" : "text-[clamp(17px,5.4vw,30px)]"]}>
         {site.name}
       </Name>
       <div class="mt-0.5 text-sm text-[var(--text-secondary)] sm:text-base">{site.role}</div>

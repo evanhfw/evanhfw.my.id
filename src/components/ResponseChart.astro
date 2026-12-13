@@ -1,100 +1,19 @@
----
-interface Props {
-  services: { name: string; latency: number; color: string }[];
-}
-const { services } = Astro.props;
----
-<section class="my-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-  <div class="flex items-center justify-between gap-2">
+<section class="my-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+  <h3 class="font-semibold">Portfolio availability</h3>
+  <p data-check class="my-2 text-sm text-[var(--text-secondary)]">No HTTP checks available.</p>
+  <div class="flex gap-1">
+    {Array.from({length:30},()=> <span data-day class="h-6 flex-1 rounded-sm bg-[var(--border)]"></span>)}
+  </div>
+  <div class="mt-1 flex justify-between text-xs text-[var(--text-muted)]"><span>30 days ago</span><span>Latest check</span></div>
+  <p class="mt-2 text-xs text-[var(--text-muted)]">Each bar covers 24 hours. Amber marks a failed check. Gray means no data. Uptime counts recorded checks only.</p>
+  <div class="mt-6 flex items-center justify-between">
     <h3 class="font-semibold">Response time</h3>
-    <div class="flex rounded-lg bg-[var(--surface-subtle)] p-1" aria-label="Chart period" role="group">
-      {[6,24].map(hours => (
-        <button type="button" data-hours={hours} aria-pressed={hours===24}
-          class="cursor-pointer rounded-md px-3 py-1 text-xs font-medium text-[var(--text-muted)] aria-pressed:bg-[var(--surface)] aria-pressed:text-[var(--text)] aria-pressed:shadow-sm">{hours}h</button>
-      ))}
-    </div>
+    <select aria-label="Response time period" class="rounded-lg bg-[var(--surface-subtle)] p-2 text-xs" data-period>
+      <option value="24">24 hours</option><option value="6">6 hours</option>
+    </select>
   </div>
-  <div class="my-4 grid grid-cols-3 gap-1">
-    {services.map(({name,latency,color}) => (
-      <div class="series" data-latency={latency}>
-        <div class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] sm:text-sm">
-          <span class="size-2 shrink-0 rounded-full" style={{background:color}}></span>{name}
-        </div>
-        <span class="font-mono-code text-lg font-medium tabular-nums">{latency}</span>
-        <span class="text-xs text-[var(--text-muted)]">ms</span>
-      </div>
-    ))}
-  </div>
-  <div class="relative ml-8 h-32">
-    {[240,180,120,60,0].map(value=>(
-      <div class="absolute w-full border-t border-dashed border-[var(--border)]" style={{bottom:value/2.4+'%'}}>
-        <span class="absolute right-full mr-2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">{value}</span>
-      </div>
-    ))}
-    <svg class="absolute size-full overflow-visible" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
-      {services.map(({color}) => (
-        <polyline class="trend" fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      ))}
-    </svg>
-    <div id="cursor" class="absolute inset-y-0 border-l border-[var(--border-strong)]">
-      {services.map(({color}) => (
-        <span class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--surface)]" style={{background:color}}></span>
-      ))}
-    </div>
-    <input type="range" id="sample" aria-label="Inspect response time" class="absolute inset-0 h-full w-full cursor-crosshair opacity-0"/>
-  </div>
-  <div id="times" class="mt-2 ml-8 flex justify-between text-[11px] tabular-nums text-[var(--text-muted)]"></div>
-  <div class="mt-3 text-right text-xs text-[var(--text-muted)]"><output id="when" for="sample"></output> · WIB</div>
+  <p data-speed class="my-2 text-xs text-[var(--text-muted)]">Waiting for successful checks</p>
+  <svg viewBox="0 0 576 108" class="h-28 w-full border-b border-[var(--border)] text-[var(--accent-highlight)]" preserveAspectRatio="none" role="img" aria-label="Homepage HTTP response time in milliseconds">
+    <path data-trend stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>
+  </svg>
 </section>
-<style>
-  div:has(> #sample:focus-visible) { outline: 2px solid var(--accent-highlight); outline-offset: 4px; }
-</style>
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const slider = document.querySelector<HTMLInputElement>("#sample");
-    const cursor = document.querySelector<HTMLElement>("#cursor");
-    if (!slider || !cursor || slider.dataset.bound) return;
-    slider.dataset.bound = "true";
-    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-hours]");
-    const series = [...document.querySelectorAll<HTMLElement>(".series")];
-    // Deterministic demo samples every 15 minutes, ending at 10:30 WIB.
-    const values = series.map(({dataset}, n) => Array.from({ length: 97 }, (_, i) => {
-      const base = Number(dataset.latency);
-      const peak = (n===1 && [16,55,83].includes(i)) ? 63 : 0;
-      return i===96 ? base : Math.round(base + peak + 9*Math.sin(i/3+n*2) + 12*Math.sin(i*2.3+n) + 5*Math.cos(i*0.77));
-    }));
-    const time = (i:number) => {
-      const minutes = (630 + 15*i) % 1440;
-      return [Math.floor(minutes/60), minutes%60].map(v=>String(v).padStart(2,"0")).join(":");
-    };
-    function inspect() {
-      const i = slider!.valueAsNumber;
-      cursor!.style.left = (i-Number(slider!.min))/(96-Number(slider!.min))*100+"%";
-      const label = "Dec "+(i<54 ? 12 : 13)+" · "+time(i);
-      document.querySelector("#when")!.textContent = label;
-      slider!.setAttribute("aria-valuetext", label+" WIB, "+series.map((s,n)=>s.firstElementChild!.textContent+" "+values[n][i]+" ms").join(", "));
-      series.forEach((s,n)=>{
-        s.querySelector("span.font-mono-code")!.textContent = String(values[n][i]);
-        (cursor!.children[n] as HTMLElement).style.top = (240-values[n][i])/2.4+"%";
-      });
-    }
-    function draw(hours:number) {
-      const count = hours*4;
-      buttons.forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.hours)===hours)));
-      slider!.min=String(96-count);
-      slider!.max=slider!.value="96";
-      document.querySelectorAll(".trend").forEach((line,n)=>{
-        line.setAttribute("points", values[n].slice(-count-1).map((v,i)=>[600*i/count,240-v].join(",")).join(" "));
-      });
-      document.querySelector("#times")!.replaceChildren(...Array.from({length:5},(_,i)=>{
-        const tick = document.createElement("span");
-        tick.textContent=time(96-count+i*hours);
-        return tick;
-      }));
-      inspect();
-    }
-    slider.addEventListener("input",inspect);
-    buttons.forEach(b=>b.addEventListener("click",()=>draw(Number(b.dataset.hours))));
-    draw(24);
-  });
-</script>

@@ -1,0 +1,20 @@
+---
+import Topology from "./Topology.astro";
+import LabStats from "./LabStats.astro";
+---
+
+<section>
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="text-2xl font-semibold tracking-tight">My homelab</h2>
+    <a class="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]" href="/status">View status <span aria-hidden="true">→</span></a>
+  </div>
+  <p class="mt-2 text-[15px] text-[var(--text-secondary)]">Two cloud servers and two devices at home stay on around the clock. When I need more compute, a small Armbian box wakes my Ryzen workstation.</p>
+  <div class="my-6 overflow-hidden rounded-xl border border-[var(--border)]">
+    <LabStats />
+  </div>
+  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+    <h3 class="font-semibold">Network topology</h3>
+    <span class="text-xs text-[var(--text-muted)]">Select a node to explore</span>
+  </div>
+  <Topology />
+</section>

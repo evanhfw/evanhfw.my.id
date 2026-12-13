@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import LabPreview from "../components/LabPreview.astro";
 import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import ProjectCard from "../components/ProjectCard.astro";
@@ -17,12 +18,17 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
   <Intro />
   <TabNav active="overview" />
 
-  <section class="mb-7">
-    <h2 class="text-2xl font-semibold tracking-tight">Overview</h2>
-    <p class="mt-2 text-[15px] text-[var(--text-secondary)]">
-      A quick look at what I’m building, running, and writing about lately.
+  <section class="mb-8">
+    <h2 class="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">Currently</h2>
+    <p class="mt-2 text-[15px] leading-relaxed sm:text-base">
+      I run computer vision workloads on a small home server.
     </p>
   </section>
+
+  <LabPreview />
+  <a href="/homelab" class="mt-3 mb-8 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--accent-highlight)] hover:underline">
+    Explore my homelab <span aria-hidden="true">→</span>
+  </a>
 
   {featuredProjects.length > 0 && (
     <section class="mb-11">
@@ -30,12 +36,6 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
         <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
           Selected Projects
         </h2>
-        <a
-          href="/ai-vision"
-          class="text-[13px] text-[var(--text-muted)] transition hover:text-[var(--text)] hover:underline underline-offset-4"
-        >
-          AI &amp; Vision →
-        </a>
       </div>
       <div class="flex flex-col gap-3.5">
         {featuredProjects.map((project) => (
@@ -63,16 +63,6 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
           <PostItem post={post} showBadge={true} />
         ))}
       </div>
-    </section>
-  )}
-  {featuredProjects.length === 0 && posts.length === 0 && (
-    <section class="mb-11 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/50 px-5 py-7 text-center">
-      <p class="text-sm text-[var(--text-secondary)]">
-        Projects and write-ups are currently being added.
-      </p>
-      <p class="mt-1.5 text-xs text-[var(--text-muted)]">
-        In the meantime, explore my <a href="/homelab" class="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-highlight)]">homelab setup</a> or check <a href="/writing" class="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-highlight)]">writing</a>.
-      </p>
     </section>
   )}
 </BaseLayout>

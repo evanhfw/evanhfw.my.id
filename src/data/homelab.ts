@@ -25,15 +25,46 @@ export const nodes = [
     icon: "M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3",
   },
   {
-    name: "Workstation", role: "On demand", network: "Home LAN · Wake-on-LAN",
+    name: "Workstation", role: "On demand", network: "Home LAN · Tailscale when awake",
     specs: "Ryzen 9 9900X · 32 GB RAM · GTX 1660 Super · 512 GB SSD · Windows 11 / WSL Ubuntu",
-    detail: "My AMD workstation pairs a Ryzen 9 9900X with an NVIDIA GTX 1660 Super. It can stay powered down while the other four nodes keep serving requests.",
+    detail: "Once awake, the workstation joins the same Tailscale mesh as the other four nodes. It pairs a Ryzen 9 9900X with an NVIDIA GTX 1660 Super. It can stay powered down while the other four nodes keep serving requests.",
     icon: "M13 2 4 14h7l-1 8 10-13h-8z",
   },
 ];
 
+// Curated from running Docker images. Only public display names belong here.
+const [jakarta, singapore, home] = nodes.map(node => node.name);
+export const dockerHosts = [jakarta, singapore, home];
+
 export const serviceGroups = [
-  { title: "Observability", services: ["Grafana", "Prometheus", "Umami"] },
-  { title: "Infrastructure", services: ["Docker", "Caddy", "Pi-hole"] },
-  { title: "Applications", services: ["Frigate", "Paperless-ngx", "Wake-on-LAN"] },
+  {
+    title: "Observability",
+    services: [
+      { name: "Grafana", icon: "grafana", description: "Infrastructure dashboards", hosts: [jakarta] },
+      { name: "Prometheus", icon: "prometheus", description: "Time-series metrics", hosts: [jakarta] },
+      { name: "Loki", icon: "loki", description: "Centralized logs", hosts: [jakarta] },
+      { name: "Telegraf", icon: "telegraf", description: "Docker metrics collection", hosts: dockerHosts },
+    ],
+  },
+  {
+    title: "Infrastructure & data",
+    services: [
+      { name: "Caddy", icon: "caddy", description: "HTTPS reverse proxy", hosts: [singapore] },
+      { name: "NGINX", icon: "nginx", description: "Web server", hosts: [home] },
+      { name: "PostgreSQL", icon: "postgresql", description: "Relational databases", hosts: [singapore, home] },
+      { name: "Redis", icon: "redis", description: "In-memory data store", hosts: dockerHosts },
+      { name: "Mosquitto", icon: "mosquitto", description: "MQTT message broker", hosts: [home] },
+      { name: "Syncthing", icon: "syncthing", description: "Peer-to-peer file sync", hosts: [jakarta, home] },
+    ],
+  },
+  {
+    title: "Applications",
+    services: [
+      { name: "Frigate", icon: "frigate", description: "Local video object detection", hosts: [home] },
+      { name: "Paperless-ngx", icon: "paperless-ngx", description: "Searchable document archive", hosts: [singapore] },
+      { name: "Stirling PDF", icon: "stirling-pdf", description: "PDF editing and conversion", hosts: [jakarta] },
+      { name: "IT Tools", icon: "it-tools", description: "Browser-based developer tools", hosts: [singapore] },
+      { name: "Jellyfin", icon: "jellyfin", description: "Media library and streaming", hosts: [home] },
+    ],
+  },
 ];

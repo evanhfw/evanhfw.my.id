@@ -4,8 +4,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import PostItem from "../components/PostItem.astro";
-import Topology from "../components/Topology.astro";
-import { nodes, serviceGroups } from "../data/homelab";
+import LabPreview from "../components/LabPreview.astro";
+import SelectedServices from "../components/SelectedServices.astro";
 import { site } from "../data/site";
 
 const posts = (
@@ -15,27 +15,18 @@ const posts = (
 <BaseLayout title={`Homelab — ${site.name}`} description="Two public VPS instances, two home servers and a workstation that wakes on demand. Explore the network and the services it runs.">
   <Intro />
   <TabNav active="homelab" />
-  <div class="flex items-center justify-between gap-2">
-    <h2 class="text-2xl font-semibold tracking-tight">My homelab</h2>
-    <a class="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]" href="/status">View status <span aria-hidden="true">→</span></a>
-  </div>
-  <p class="mt-2 text-[15px] text-[var(--text-secondary)]">Two cloud servers and two devices at home stay on around the clock. When I need more compute, a small Armbian box wakes my Ryzen workstation.</p>
-  <dl class="my-6 grid grid-cols-3 divide-x divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] py-3">
-    {[[nodes.length,"Total nodes"],[4,"Always on"],[1,"On demand"]].map(([value,label])=>(
-      <div class="flex flex-col-reverse px-3 sm:px-5">
-        <dt class="text-xs text-[var(--text-muted)]">{label}</dt>
-        <dd class="text-xl font-semibold">{value}</dd>
-      </div>
-    ))}
-  </dl>
-  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
-    <h3 class="font-semibold">Network topology</h3>
-    <span class="text-xs text-[var(--text-muted)]">Select a node to explore</span>
-  </div>
-  <Topology />
+  <LabPreview />
+  <section class="my-8">
+    <h3 class="font-semibold">Network &amp; access</h3>
+    <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+      I manage all five nodes through my Tailscale network. SSH, Grafana and admin
+      interfaces are only accessible from the tailnet. Caddy exposes selected services
+      to the public over HTTP and HTTPS on ports 80 and 443.
+    </p>
+  </section>
   <section class="my-8">
     <h3 class="font-semibold">On-demand compute</h3>
-    <p class="my-2 text-sm text-[var(--text-secondary)]">The workstation stays off when I don't need heavy compute, without interrupting DNS, monitoring, or always-on apps. When a job comes up, Armbian wakes it over the home LAN.</p>
+    <p class="my-2 text-sm text-[var(--text-secondary)]">The workstation stays off when I don't need heavy compute, without interrupting DNS, monitoring, or always-on apps. When a job comes up, Armbian wakes it over the home LAN. Once it boots, the workstation joins my Tailscale mesh.</p>
     <ol class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-center text-xs font-medium sm:px-6 sm:text-sm">
       <li>Armbian</li>
       <li aria-hidden="true" class="text-[var(--text-muted)]">→</li>
@@ -44,15 +35,7 @@ const posts = (
       <li>Workstation</li>
     </ol>
   </section>
-  <section class="mb-8">
-    <h3 class="mb-2 font-semibold">Selected services</h3>
-    {serviceGroups.map(group=>(
-      <div class="flex flex-wrap items-center gap-2 border-b border-[var(--border)] py-3 text-sm">
-        <h4 class="w-full text-[var(--text-secondary)] sm:w-36">{group.title}</h4>
-        {group.services.map(service=><span class="rounded-md bg-[var(--surface-subtle)] px-2 py-1 text-xs font-medium">{service}</span>)}
-      </div>
-    ))}
-  </section>
+  <SelectedServices />
   {posts.length>0 && (
     <section>
       <h3 class="mb-3 font-semibold">Homelab notes</h3>
