@@ -2,7 +2,7 @@ name: Deploy metrics publisher
 on:
   push:
     branches: [main]
-    paths: [monitoring/publish.py]
+    paths: [services/metrics-publisher/publish.py]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - run: python3 -m py_compile monitoring/publish.py
+      - run: python3 -m py_compile services/metrics-publisher/publish.py
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
           oauth-client-id: ${{ vars.TS_CLIENT_ID }}
@@ -40,14 +40,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          test "$(gh api "repos/$GITHUB_REPOSITORY/contents/monitoring/publish.py?ref=main" --jq .sha)" = "$(git hash-object monitoring/publish.py)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/contents/services/metrics-publisher/publish.py?ref=main" --jq .sha)" = "$(git hash-object services/metrics-publisher/publish.py)"
           umask 077
           dir=$(mktemp -d)
           trap 'unlink "$dir/key"; unlink "$dir/hosts"; rmdir "$dir"' EXIT
           printf '%s\n' "$KEY" > "$dir/key"
           printf '%s\n' "$KNOWN" > "$dir/hosts"
           unset KEY KNOWN GH_TOKEN
-          { sha256sum monitoring/publish.py | cut -d' ' -f1; cat monitoring/publish.py; } |
+          { sha256sum services/metrics-publisher/publish.py | cut -d' ' -f1; cat services/metrics-publisher/publish.py; } |
             ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=30 -o IdentitiesOnly=yes \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" \
               -i "$dir/key" "portfolio-deploy@$HOST" deploy

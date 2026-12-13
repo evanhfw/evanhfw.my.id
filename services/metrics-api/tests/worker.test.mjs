@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, {activity,sanitize,record,summarize} from './worker.mjs';
+import worker, {activity,sanitize,record,summarize} from '../src/worker.mjs';
 const now = Date.now();
 const input = {updatedAt:new Date(now).toISOString(),containers:0,private:'secret',
   nodes:Array(4).fill({online:true,cpu:0,ram:100,hostname:'secret'})};
@@ -62,7 +62,7 @@ test('host distribution agrees with total and preserves missing readings',()=>{
 });
 
 test('resource history preserves gaps and events require adjacent observations',async()=>{
-  const {trends}=await import('./worker.mjs');
+  const {trends}=await import('../src/worker.mjs');
   const first=sanitize(input,now);
   const next={...first,updatedAt:new Date(now+300000).toISOString(),containers:2};
   const previous={...first,...trends(null,first)};

@@ -1,6 +1,6 @@
 {
   "name": "portfolio-metrics",
-  "main": "worker.mjs",
+  "main": "src/worker.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "routes": [{ "pattern": "evanhfw.my.id/api/status", "zone_name": "evanhfw.my.id" }],
