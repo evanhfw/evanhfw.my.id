@@ -8,7 +8,7 @@
   <a href="#mulai-lokal">Mulai lokal</a> ·
   <a href="#menulis-di-obsidian">Menulis di Obsidian</a> ·
   <a href="#mengatur-konten">Mengatur konten</a> ·
-  <a href="#cloudflare-pages">Cloudflare Pages</a>
+  <a href="#cloudflare-workers">Cloudflare Workers</a>
 </p>
 
 <table>
@@ -113,22 +113,22 @@ Skrip membuat commit berisi artikel dan gambar lokal yang disisipkan, lalu menja
 
 Tandai proyek dengan `featured: true` untuk menampilkannya di beranda. Bagian proyek dan tulisan terbaru muncul otomatis saat ada konten yang sesuai.
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Hubungkan repo GitHub melalui **Git integration** dan gunakan pengaturan berikut.
+Repo ini menggunakan **Cloudflare Workers (Static Assets)** melalui konfigurasi [wrangler.jsonc](wrangler.jsonc). Hubungkan repo GitHub di **Workers & Pages** dan gunakan pengaturan berikut.
 
 | Pengaturan | Nilai |
 | --- | --- |
 | Production branch | `main` |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` |
 
-Setelah integrasi aktif, setiap push ke `main` memicu deployment produksi. Periksa situs di alamat Pages sebelum menghubungkan domain `evanhfw.my.id`.
+Setelah integrasi aktif, setiap push ke `main` memicu deployment produksi. Periksa situs di alamat `workers.dev` sebelum menghubungkan domain `evanhfw.my.id`.
 
 <details>
 <summary>Analitik opsional dengan Umami</summary>
 
-Tambahkan kedua variabel berikut ke pengaturan build Cloudflare Pages, lalu jalankan deployment baru.
+Tambahkan kedua variabel berikut ke **Build variables** di pengaturan Cloudflare Workers, lalu jalankan deployment baru.
 
 | Variabel | Isi |
 | --- | --- |
