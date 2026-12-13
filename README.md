@@ -138,3 +138,11 @@ Tambahkan kedua variabel berikut ke **Build variables** di pengaturan Cloudflare
 Situs hanya memuat skrip analitik pada build produksi jika kedua variabel tersedia. Mode `npm run dev` melewati pelacakan.
 
 </details>
+
+## Lisensi
+
+Kode sumber situs, dasbor homelab, dan sistem monitoring tersedia di bawah [Lisensi MIT](LICENSE). Jika kamu menggunakan kode ini, sertakan pemberitahuan hak cipta dan teks lisensinya.
+
+Artikel, teks portofolio, foto, avatar, dan materi identitas pribadi milik Evan Hanif Widiatama dikecualikan dari lisensi MIT, termasuk yang tertanam dalam berkas kode. © 2026 Evan Hanif Widiatama. All rights reserved.
+
+Aset pihak ketiga mengikuti ketentuan pemilik masing-masing. Ikon layanan dari Dashboard Icons menggunakan [Apache License 2.0](public/images/services/LICENSE.txt). Lihat [kredit ikon](public/images/services/CREDITS.txt).
