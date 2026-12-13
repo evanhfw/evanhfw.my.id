@@ -17,7 +17,7 @@ const posts = (
   <TabNav active="homelab" />
   <div class="flex items-center justify-between gap-2">
     <h2 class="text-2xl font-semibold tracking-tight">My homelab</h2>
-    <a class="text-sm font-medium text-[var(--accent-highlight)]" href="/status">View status →</a>
+    <a class="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--text)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]" href="/status">View status <span aria-hidden="true">→</span></a>
   </div>
   <p class="mt-2 text-[15px] text-[var(--text-secondary)]">Two cloud servers and two devices at home stay on around the clock. When I need more compute, a small Armbian box wakes my Ryzen workstation.</p>
   <dl class="my-6 grid grid-cols-3 divide-x divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] py-3">
@@ -36,8 +36,12 @@ const posts = (
   <section class="my-8">
     <h3 class="font-semibold">On-demand compute</h3>
     <p class="my-2 text-sm text-[var(--text-secondary)]">The workstation stays off when I don't need heavy compute, without interrupting DNS, monitoring, or always-on apps. When a job comes up, Armbian wakes it over the home LAN.</p>
-    <ol class="flex items-center justify-between gap-1 rounded-xl bg-[var(--surface-subtle)] px-3 py-4 text-center text-xs font-medium sm:px-6 sm:text-sm">
-      <li>Armbian</li><li aria-hidden="true">→</li><li class="text-[var(--tag-lab-text)]">Wake-on-LAN</li><li aria-hidden="true">→</li><li>Workstation</li>
+    <ol class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-center text-xs font-medium sm:px-6 sm:text-sm">
+      <li>Armbian</li>
+      <li aria-hidden="true" class="text-[var(--text-muted)]">→</li>
+      <li><span class="rounded-full border border-[#e594269c] bg-[var(--tag-lab-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--tag-lab-text)]">Wake-on-LAN</span></li>
+      <li aria-hidden="true" class="text-[var(--text-muted)]">→</li>
+      <li>Workstation</li>
     </ol>
   </section>
   <section class="mb-8">

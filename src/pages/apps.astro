@@ -54,4 +54,14 @@ const appPosts = (
       </div>
     </section>
   )}
+  {appProjects.length === 0 && appPosts.length === 0 && (
+    <section class="mb-11 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/50 px-5 py-7 text-center">
+      <p class="text-sm text-[var(--text-secondary)]">
+        App showcases and self-hosted tools are being documented.
+      </p>
+      <p class="mt-1.5 text-xs text-[var(--text-muted)]">
+        Check back soon for live demos, architecture notes, and repositories.
+      </p>
+    </section>
+  )}
 </BaseLayout>

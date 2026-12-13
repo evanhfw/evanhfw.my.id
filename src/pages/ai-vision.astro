@@ -54,4 +54,14 @@ const cvPosts = (
       </div>
     </section>
   )}
+  {cvProjects.length === 0 && cvPosts.length === 0 && (
+    <section class="mb-11 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/50 px-5 py-7 text-center">
+      <p class="text-sm text-[var(--text-secondary)]">
+        Computer vision and ML project write-ups are on the way.
+      </p>
+      <p class="mt-1.5 text-xs text-[var(--text-muted)]">
+        Check back soon for case studies, benchmarks, and pipeline notes.
+      </p>
+    </section>
+  )}
 </BaseLayout>

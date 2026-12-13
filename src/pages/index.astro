@@ -65,4 +65,14 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
       </div>
     </section>
   )}
+  {featuredProjects.length === 0 && posts.length === 0 && (
+    <section class="mb-11 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]/50 px-5 py-7 text-center">
+      <p class="text-sm text-[var(--text-secondary)]">
+        Projects and write-ups are currently being added.
+      </p>
+      <p class="mt-1.5 text-xs text-[var(--text-muted)]">
+        In the meantime, explore my <a href="/homelab" class="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-highlight)]">homelab setup</a> or check <a href="/writing" class="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-highlight)]">writing</a>.
+      </p>
+    </section>
+  )}
 </BaseLayout>
