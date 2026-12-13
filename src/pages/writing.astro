@@ -19,53 +19,59 @@ const allTags = Array.from(
   <Intro />
   <TabNav active="writing" />
 
-  <section class="mb-11">
-    <div class="mb-5.5 flex flex-col gap-3">
-      <div class="relative">
-        <input
-          id="writingSearchInput"
-          type="search"
-          placeholder="Search posts by title or topic..."
-          class="w-full rounded-[9px] border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-11 pl-3.5 text-[14px] text-[var(--text)] outline-none transition focus:border-[var(--border-strong)]"
-        />
-        <span class="font-mono-code pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
-          /
-        </span>
-      </div>
+  {posts.length === 0 ? (
+    <section class="mb-11 py-8 text-center">
+      <h2 class="text-lg font-semibold tracking-tight">No articles yet</h2>
+    </section>
+  ) : (
+    <section class="mb-11">
+      <div class="mb-5.5 flex flex-col gap-3">
+        <div class="relative">
+          <input
+            id="writingSearchInput"
+            type="search"
+            placeholder="Search posts by title or topic..."
+            class="w-full rounded-[9px] border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-11 pl-3.5 text-[14px] text-[var(--text)] outline-none transition focus:border-[var(--border-strong)]"
+          />
+          <span class="font-mono-code pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded border border-[var(--border)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+            /
+          </span>
+        </div>
 
-      <div class="flex flex-wrap gap-1.5" id="tagFilterRow">
-        <button
-          type="button"
-          data-tag="all"
-          class="tag-filter-btn font-mono-code cursor-pointer rounded-full border border-transparent bg-[var(--accent)] px-2.5 py-1 text-[12px] text-[var(--bg)] transition"
-        >
-          all
-        </button>
-        {allTags.map((tag) => (
+        <div class="flex flex-wrap gap-1.5" id="tagFilterRow">
           <button
             type="button"
-            data-tag={tag.toLowerCase()}
-            class="tag-filter-btn font-mono-code cursor-pointer rounded-full border border-transparent bg-[var(--surface-subtle)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+            data-tag="all"
+            class="tag-filter-btn font-mono-code cursor-pointer rounded-full border border-transparent bg-[var(--accent)] px-2.5 py-1 text-[12px] text-[var(--bg)] transition"
           >
-            #{tag}
+            all
           </button>
+          {allTags.map((tag) => (
+            <button
+              type="button"
+              data-tag={tag.toLowerCase()}
+              class="tag-filter-btn font-mono-code cursor-pointer rounded-full border border-transparent bg-[var(--surface-subtle)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div id="writingList" class="flex flex-col">
+        {posts.map((post) => (
+          <PostItem post={post} showBadge={true} />
         ))}
       </div>
-    </div>
 
-    <div id="writingList" class="flex flex-col">
-      {posts.map((post) => (
-        <PostItem post={post} showBadge={true} />
-      ))}
-    </div>
-
-    <div
-      id="emptyState"
-      class="hidden py-9 text-center text-[14px] text-[var(--text-muted)]"
-    >
-      No posts match your search.
-    </div>
-  </section>
+      <div
+        id="emptyState"
+        class="hidden py-9 text-center text-[14px] text-[var(--text-muted)]"
+      >
+        No posts match your search.
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <script is:inline>
@@ -120,11 +126,11 @@ const allTags = Array.from(
 
   document.addEventListener("keydown", (e) => {
     if (
-      e.key === "/" &&
+      searchInput && e.key === "/" &&
       !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")
     ) {
       e.preventDefault();
-      searchInput?.focus();
+      searchInput.focus();
     }
   });
 </script>

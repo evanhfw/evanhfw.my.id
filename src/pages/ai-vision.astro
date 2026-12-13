@@ -18,18 +18,20 @@ const cvPosts = (
   <Intro />
   <TabNav active="cv" />
 
-  <section class="mb-11">
-    <div class="mb-4.5 flex items-baseline justify-between">
-      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-        AI &amp; Computer Vision
-      </h2>
-    </div>
-    <div class="flex flex-col gap-3.5">
-      {cvProjects.map((project) => (
-        <ProjectCard project={project} showBadge={false} />
-      ))}
-    </div>
-  </section>
+  {cvProjects.length > 0 && (
+    <section class="mb-11">
+      <div class="mb-4.5 flex items-baseline justify-between">
+        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+          AI &amp; Computer Vision
+        </h2>
+      </div>
+      <div class="flex flex-col gap-3.5">
+        {cvProjects.map((project) => (
+          <ProjectCard project={project} showBadge={false} />
+        ))}
+      </div>
+    </section>
+  )}
 
   {cvPosts.length > 0 && (
     <section class="mb-11">

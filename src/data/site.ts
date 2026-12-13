@@ -4,9 +4,8 @@ export const site = {
   domain: "ehw.my.id",
   url: "https://ehw.my.id",
   description:
-    "Backend & AI Engineer. Building scalable systems, solving real-world problems with AI analytics, and running a 4-node self-hosted homelab.",
-  // Drop your portrait into public/images/avatar.jpg and set avatar: "/images/avatar.jpg"
-  avatar: "",
+    "Backend & AI Engineer. I build backend systems and real-time computer vision pipelines.",
+  avatar: "/images/avatar.jpg",
   socials: [
     { label: "GitHub", href: "https://github.com/evanhfw" },
   ],

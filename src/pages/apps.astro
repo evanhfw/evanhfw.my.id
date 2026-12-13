@@ -18,18 +18,20 @@ const appPosts = (
   <Intro />
   <TabNav active="apps" />
 
-  <section class="mb-11">
-    <div class="mb-4.5 flex items-baseline justify-between">
-      <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-        Self-Hosted Apps &amp; Systems
-      </h2>
-    </div>
-    <div class="flex flex-col gap-3.5">
-      {appProjects.map((project) => (
-        <ProjectCard project={project} showBadge={false} />
-      ))}
-    </div>
-  </section>
+  {appProjects.length > 0 && (
+    <section class="mb-11">
+      <div class="mb-4.5 flex items-baseline justify-between">
+        <h2 class="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+          Self-Hosted Apps &amp; Systems
+        </h2>
+      </div>
+      <div class="flex flex-col gap-3.5">
+        {appProjects.map((project) => (
+          <ProjectCard project={project} showBadge={false} />
+        ))}
+      </div>
+    </section>
+  )}
 
   {appPosts.length > 0 && (
     <section class="mb-11">

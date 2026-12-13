@@ -20,7 +20,7 @@ npm run preview
 
 - **Profile, social links & photo:** edit `src/data/site.ts`. Drop your portrait into `public/images/avatar.jpg` and set `avatar: "/images/avatar.jpg"`.
 - **Projects:** edit `src/data/projects.ts`.
-- **Homelab overview:** edit `src/data/homelab.ts` and `public/images/homelab-topology.svg`.
+- **Homelab overview:** edit `src/data/homelab.ts`.
 - **New articles:** add a `.md` or `.mdx` file in `src/content/posts/`.
 
 ## Umami Analytics
@@ -29,7 +29,7 @@ Configure `PUBLIC_UMAMI_SCRIPT_URL` and `PUBLIC_UMAMI_WEBSITE_ID` in your hostin
 
 ## Menulis di Obsidian
 
-Buka folder `src/content` sebagai vault. Gunakan Markdown biasa untuk artikel baru. Tiga artikel lama memakai komponen MDX dan tetap bisa diedit di editor kode.
+Buka folder `src/content` sebagai vault. Gunakan Markdown biasa untuk artikel baru.
 
 1. Jalankan `npm run new:post -- setup-proxmox homelab` dari root proyek. Ganti slug dan kategori sesuai kebutuhan (`homelab`, `apps`, atau `cv`). Alternatif di Obsidian, buat catatan di root vault, beri nama slug, pilih **Templates → Insert template → Artikel**, lalu pindahkan ke `posts` sebelum memasukkan gambar.
 2. Buka `posts/setup-proxmox.md`. Isi judul, ringkasan, tanggal, tag, dan waktu baca. Mulai isi dengan heading level dua karena judul sudah ditampilkan otomatis.
