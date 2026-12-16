@@ -1,0 +1,63 @@
+---
+title: "Scoreboard — Live Football Dashboard"
+lang: en
+excerpt: "How I keep scores in sync across a football dashboard with Go, Next.js, and one shared event stream."
+date: 2026-12-14
+category: apps
+tags: [go, nextjs, postgresql, redis, sse]
+readTime: "2 min read"
+---
+
+import ScoreboardDiagram from "../../components/ScoreboardDiagram.astro";
+
+When two matches kick off at the same time, I might watch one live and save the other for tomorrow. Opening a scores app the next morning to check the next kickoff can spoil the replay in a second.
+
+I built Scoreboard around those two ways of watching football. The Live Wall puts several games on one screen. Spoiler-free mode hides results for finished matches until I choose to reveal them.
+
+<figure>
+  <img src="/images/projects/scoreboard-preview.webp" alt="Scoreboard showing an Arsenal–Liverpool goal replay and an attacking momentum chart" />
+  <figcaption>The interactive demo uses simulated match data, so visitors can see a goal replay even when no games are live.</figcaption>
+</figure>
+
+## From kickoff to the final whistle
+
+Before a game, I can check kickoff times in my device’s time zone and see which broadcaster carries the match. Once play starts, I can pin a fixture and open its lineup, event timeline, and statistics when the data is available.
+
+<figure>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px">
+    <img src="/images/projects/sb-hidden.png" width="688" height="238" alt="Arsenal and Liverpool with the final score blurred and a Show score button" />
+    <img src="/images/projects/sb-revealed.png" width="688" height="238" alt="After selecting Show score, Arsenal’s 2–1 win is visible" />
+  </div>
+  <figcaption>In the demo, selecting Show score reveals the result without leaving the fixture.</figcaption>
+</figure>
+
+A single goal can change several parts of that screen. The fixture list, pinned match, and match detail all need to agree on the score.
+
+## One stream for the whole dashboard
+
+The Go API polls ESPN and stores match data in PostgreSQL. The Next.js dashboard loads the initial fixtures over HTTP. From there, a shared Server-Sent Events connection carries updates from the API to the browser.
+
+<ScoreboardDiagram mode="stack" />
+
+I use TanStack Query to update each cached list containing the affected match, along with its detail view. That lets the Live Wall follow several games over one connection. The trade-off is that the browser has to handle updates arriving twice or out of order.
+
+### What happens if a goal arrives twice?
+
+Imagine the score is already 2–1 when an older update arrives showing 1–1. If both updates have revision numbers, the dashboard can compare them and discard the older one. The match timeline also checks event IDs before adding a goal, so replaying the same event won't add a second entry.
+
+<ScoreboardDiagram mode="events" />
+
+When the stream reconnects after a gap, the dashboard requests fresh match data to catch up on anything it missed.
+
+## Tech stack
+
+- **Frontend** — Next.js, React, TypeScript, Radix UI, and TanStack Query
+- **Backend** — Go, HTTP endpoints, and Server-Sent Events
+- **Storage** — PostgreSQL for matches and accounts, Redis for caching and live updates
+- **Optional integrations** — An OpenAI-compatible endpoint for match briefings and WAHA for WhatsApp alerts
+
+## Testing and deployment
+
+The live dashboard depends on the browser, API, and database agreeing on the same match state. Alongside Go race checks and PostgreSQL integration tests, I run Playwright against the full stack in GitHub Actions.
+
+For self-hosting, Docker Compose runs the web app, API, PostgreSQL, and Redis together. The release workflow builds the web and API images from the same commit and publishes them to GitHub Container Registry. That gives the deployment host a matching pair of images to pull.

@@ -14,6 +14,16 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: "scoreboard",
+    category: "apps",
+    title: "Scoreboard — Live Football Dashboard",
+    description: "Follow several matches live and keep final scores hidden until you’re ready to see them.",
+    featured: true,
+    thumbnail: "/images/projects/scoreboard-preview.webp",
+    articleSlug: "scoreboard",
+    repoUrl: "https://github.com/evanhfw/scoreboard",
+  },
+  {
     id: "personal-portfolio",
     category: "apps",
     title: "evanhfw.my.id — Personal Portfolio",
