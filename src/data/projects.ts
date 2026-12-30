@@ -16,7 +16,7 @@ export const projects: Project[] = [
   {
     id: "scoreboard",
     category: "apps",
-    title: "Scoreboard — Live Football Dashboard",
+    title: "Scoreboard: Live Football Dashboard",
     description: "Follow several matches live and keep final scores hidden until you’re ready to see them.",
     featured: true,
     thumbnail: "/images/projects/scoreboard-preview.webp",
