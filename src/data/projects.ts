@@ -16,7 +16,7 @@ export const projects: Project[] = [
   {
     id: "personal-portfolio",
     category: "apps",
-    title: "evanhfw.my.id — Personal Portfolio",
+    title: "evanhfw.my.id: Personal Portfolio",
     description: "My portfolio for projects, technical writing, and homelab notes.",
     featured: true,
     thumbnail: "/images/projects/portfolio-homelab.webp",

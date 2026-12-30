@@ -16,9 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun ci
+      - run: bun run build
       - run: node --test services/metrics-api/tests/worker.test.mjs
       - run: python3 -m py_compile services/metrics-publisher/publish.py
       - run: bash -n services/metrics-publisher/deploy/deploy-publisher

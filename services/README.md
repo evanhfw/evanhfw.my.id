@@ -12,8 +12,8 @@ Export HOSTS, PROMETHEUS_URL, PUBLISH_TOKEN and PUBLISH_URL=http://127.0.0.1:879
 
     python3 services/metrics-publisher/publish.py
     curl http://127.0.0.1:8791/cdn-cgi/handler/scheduled
-    PUBLIC_STATUS_URL=http://127.0.0.1:8791/api/status npm run build
-    npm run preview
+    PUBLIC_STATUS_URL=http://127.0.0.1:8791/api/status bun run build
+    bun run preview
 
 The scheduled handler measures the public portfolio from the environment executing the Worker. Local samples stay in local KV. The frontend refreshes every minute. Snapshots are delayed at ten minutes and hidden at thirty. Site checks are counted separately. Missing checks are excluded from uptime.
 

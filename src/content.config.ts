@@ -12,6 +12,8 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     readTime: z.string().default("3 min read"),
     coverImage: z.string().optional(),
+    coverVideo: z.string().optional(),
+    coverCaptions: z.string().optional(),
     coverCaption: z.string().optional(),
     projectId: z.string().optional(),
     draft: z.boolean().default(false),

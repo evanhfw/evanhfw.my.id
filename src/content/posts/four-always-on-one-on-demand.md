@@ -48,7 +48,7 @@ On December 13, my dashboard showed 67 running containers across the four monito
 
 If a page stops loading, I want three different answers. Can I reach the page? Is the host reporting metrics? Did a container restart around the same time? Each question narrows down where to look next. A healthy host alone can’t answer the first one.
 
-That’s also why the [status page](/status/) separates infrastructure data from service availability. A timestamped snapshot can describe the lab at a particular moment. Reporting uptime over a month takes a history of actual checks.
+That’s also why the [homelab dashboard](/homelab/#status) separates infrastructure data from service availability. A timestamped snapshot can describe the lab at a particular moment. Reporting uptime over a month takes a history of actual checks.
 
 ## What I’d measure next
 

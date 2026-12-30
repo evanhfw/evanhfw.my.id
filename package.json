@@ -2,13 +2,15 @@
   "name": "personal-portfolio",
   "type": "module",
   "version": "1.0.0",
+  "packageManager": "bun@1.4.2",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro",
-    "new:post": "node scripts/new-post.mjs",
-    "publish:post": "node scripts/publish-post.mjs"
+    "dev": "bunx --bun astro dev",
+    "dev:tailnet": "sh scripts/dev-tailnet.sh",
+    "build": "bunx --bun astro build",
+    "preview": "bunx --bun astro preview",
+    "astro": "bunx --bun astro",
+    "new:post": "bun scripts/new-post.mjs",
+    "publish:post": "bun scripts/publish-post.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",

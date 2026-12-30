@@ -23,23 +23,24 @@ export async function refresh() {
   }
   if (!root?.isConnected) return;
   const set = (key: string, value: string | number) => {
-    const target = document.querySelector('[data-' + key + ']');
-    if (!target || target.textContent === String(value)) return;
-    const old = Number(target.textContent);
-    if (
-      key.startsWith('stat') &&
-      typeof value === 'number' &&
-      Number.isFinite(old) &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      const start = performance.now();
-      function frame(t: number) {
-        const f = Math.min(1, Math.max(0, (t - start) / 450));
-        target!.textContent = String(Math.round(old + (Number(value) - old) * f));
-        if (f < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    } else target.textContent = String(value);
+    document.querySelectorAll('[data-' + key + ']').forEach((target) => {
+      if (target.textContent === String(value)) return;
+      const old = Number(target.textContent);
+      if (
+        key.startsWith('stat') &&
+        typeof value === 'number' &&
+        Number.isFinite(old) &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        const start = performance.now();
+        function frame(t: number) {
+          const f = Math.min(1, Math.max(0, (t - start) / 450));
+          target.textContent = String(Math.round(old + (Number(value) - old) * f));
+          if (f < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      } else target.textContent = String(value);
+    });
   };
   const minutes = age(data.snapshot?.updatedAt);
   const snapshot = minutes < 30 ? data.snapshot : null;
@@ -119,8 +120,9 @@ export async function refresh() {
         'percent',
       );
       set('value' + id, value == null ? '—' : value + '%');
-      const bar = document.querySelector<HTMLElement>('[data-bar' + id + ']');
-      if (bar) bar.style.width = (value ?? 0) + '%';
+      document.querySelectorAll<HTMLElement>('[data-bar' + id + ']').forEach((bar) => {
+        bar.style.width = (value ?? 0) + '%';
+      });
     }
   }
   const feed = document.querySelector('[data-feed]');
