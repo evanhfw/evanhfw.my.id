@@ -22,7 +22,7 @@ Prometheus → Python publisher → Cloudflare Worker + KV → Astro dashboard
              private tailnet     public status API
 ```
 
-The publisher sends the snapshot to the Worker over HTTPS. The Worker requires a bearer token for writes, validates the payload, and stores the public fields in Cloudflare KV. The [status page](/status/) reads from `/api/status` on the same origin. Astro can serve the page as static assets while the browser fetches current data.
+The publisher sends the snapshot to the Worker over HTTPS. The Worker requires a bearer token for writes, validates the payload, and stores the public fields in Cloudflare KV. The [homelab page](/homelab/#status) reads from `/api/status` on the same origin. Astro can serve the page as static assets while the browser fetches current data.
 
 The Worker also checks the public homepage on its own schedule. Keeping that probe separate lets the page distinguish an aging homelab snapshot from the result of the last portfolio uptime check.
 
@@ -42,4 +42,4 @@ The dashboard's refresh rate depends on several clocks. Prometheus collects the 
 
 Sending a snapshot every five seconds would mean **17,280 writes per day** before counting uptime probes. It would also leave the dashboard subject to how quickly KV makes those writes visible across locations. For a view that feels live, I'd give the latest snapshot its own read path and keep the five-minute history for charts. That separation would let me tune the live view and the history independently.
 
-The current design gives me enough information to spot a missing host or see whether the portfolio responded, while keeping the systems that collect and publish those measurements on the private network. You can try the [live dashboard](/status/) or browse the [source on GitHub](https://github.com/evanhfw/evanhfw.my.id).
+The current design gives me enough information to spot a missing host or see whether the portfolio responded, while keeping the systems that collect and publish those measurements on the private network. You can try the [live dashboard](/homelab/#status) or browse the [source on GitHub](https://github.com/evanhfw/evanhfw.my.id).

@@ -147,17 +147,18 @@ export function renderActivity(data: Activity | null | undefined) {
 }
 
 function setWorkstation(data?: Activity | null) {
-  const el = document.querySelector('[data-ws]');
-  if (el)
-    el.textContent =
-      data?.workstation == null
-        ? 'Tailnet state unknown'
-        : data.workstation
-          ? 'Connected to Tailscale'
-          : 'Offline on Tailscale' +
-            (data.lastSeenHours == null
-              ? ''
-              : data.lastSeenHours === 0
-                ? ' · Seen within the hour'
-                : ' · Last seen ' + data.lastSeenHours + 'h ago');
+  const text =
+    data?.workstation == null
+      ? 'Tailnet state unknown'
+      : data.workstation
+        ? 'Connected to Tailscale'
+        : 'Offline on Tailscale' +
+          (data.lastSeenHours == null
+            ? ''
+            : data.lastSeenHours === 0
+              ? ' · Seen within the hour'
+              : ' · Last seen ' + data.lastSeenHours + 'h ago');
+  document.querySelectorAll('[data-ws]').forEach((el) => {
+    el.textContent = text;
+  });
 }

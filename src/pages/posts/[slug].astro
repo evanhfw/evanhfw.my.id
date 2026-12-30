@@ -23,7 +23,7 @@ export async function getStaticPaths() {
 
 const { post, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, excerpt, date, readTime, category, coverImage, coverCaption, projectId } =
+const { title, excerpt, date, readTime, category, coverImage, coverVideo, coverCaptions, coverCaption, projectId } =
   post.data;
 
 const caseStudy = findProjectCaseStudy(post.id);
@@ -77,13 +77,28 @@ const backTab = site.tabs.find((tab) => tab.id === (caseStudy?.category ?? "writ
         </p>
       </header>
 
-      {coverImage && (
+      {(coverVideo || coverImage) && (
         <figure class="my-6 mb-8">
-          <img
-            src={coverImage}
-            alt={coverCaption || title}
-            class="zoomable-img block aspect-video w-full cursor-zoom-in rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] object-cover"
-          />
+          {coverVideo ? (
+            <video
+              src={coverVideo}
+              poster={coverImage}
+              controls
+              playsinline
+              preload="none"
+              aria-label={coverCaption || title}
+              class="block aspect-video w-full rounded-xl border border-[var(--border)] bg-black"
+            >
+              {coverCaptions && <track kind="captions" src={coverCaptions} srclang={post.data.lang || "en"} default />}
+              <a href={coverVideo}>Watch video</a>
+            </video>
+          ) : (
+            <img
+              src={coverImage}
+              alt={coverCaption || title}
+              class="zoomable-img block aspect-video w-full cursor-zoom-in rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] object-cover"
+            />
+          )}
           {coverCaption && (
             <figcaption class="mt-2 text-center text-[12.5px] text-[var(--text-muted)]">
               {coverCaption}

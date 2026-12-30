@@ -6,17 +6,49 @@ import Intro from "../components/Intro.astro";
 import TabNav from "../components/TabNav.astro";
 import PostItem from "../components/PostItem.astro";
 import LabPreview from "../components/LabPreview.astro";
+import Resources from "../components/Resources.astro";
+import Activity from "../components/Activity.astro";
+import ResponseChart from "../components/ResponseChart.astro";
 import SelectedServices from "../components/SelectedServices.astro";
+import { nodes } from "../data/homelab";
 import { site } from "../data/site";
 
 const posts = (
   await getCollection("posts", ({ id, data }) => !findProjectCaseStudy(id) && data.category === "homelab" && (import.meta.env.DEV || !data.draft))
 ).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
-<BaseLayout title={`Homelab — ${site.name}`} description="Two public VPS instances, two home servers and a workstation that wakes on demand. Explore the network and the services it runs.">
+<BaseLayout title={`Homelab — ${site.name}`} description="Two public VPS instances, two home servers and a workstation that wakes on demand. Explore the network, live status, and the services it runs.">
   <Intro />
   <TabNav active="homelab" />
   <LabPreview />
+  <section id="status" class="mt-8 scroll-mt-16">
+    <h3 class="mb-3 font-semibold">Infrastructure</h3>
+    <div class="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+      {nodes.map((node, i) => (
+        <div class="grid grid-cols-2 items-center gap-3 p-4 text-sm sm:grid-cols-[1.3fr_1fr_3fr]">
+          <div class="font-medium">{node.name}<p class="text-xs text-[var(--text-muted)]">{node.role}</p></div>
+          {i === 4 ? <span class="text-xs sm:col-span-2" data-ws>Tailnet state unknown</span> : (
+            <>
+              <div class="text-xs"><span data-state={i}>Unknown</span>
+                <p data-uptime={i} class="text-[var(--text-muted)]"></p>
+              </div>
+              <Resources i={i} scope="infra" />
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+    <p class="mt-3 text-xs text-[var(--text-muted)]">Charts show the past 6 hours. Online means the monitoring server can reach the node exporter. Disk shows root filesystem usage.</p>
+    <div class="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <h3 class="font-semibold">Recent activity</h3>
+      <ol class="mt-3 space-y-2 text-sm tabular-nums" data-feed></ol>
+    </div>
+    <Activity />
+    <ResponseChart />
+    <h3 class="font-semibold">Incident history</h3>
+    <p class="my-2 text-sm text-[var(--text-secondary)]" data-incidents>No checks available.</p>
+    <ul data-failures class="space-y-2 text-sm"></ul>
+  </section>
   <section class="my-8">
     <h3 class="font-semibold">Network &amp; access</h3>
     <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">

@@ -86,23 +86,31 @@ wrangler.jsonc               # Frontend static assets deployment
 
 ## Local development
 
-Use Node.js 24 and npm. The frontend CI and metrics deployment workflow both use Node.js 24.
+Use Bun 1.4.2 for the frontend and article scripts. Metrics tests and deployment still use Node.js 24.
 
 ```bash
-npm ci
-npm run dev
+bun ci
+bun run dev
 ```
 
 Open [localhost:4321](http://localhost:4321/) to preview the site. Draft articles are visible on the local [Writing page](http://localhost:4321/writing).
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server with draft previews |
-| `npm run build` | Generate the static site in `dist/`, excluding drafts |
-| `npm run preview` | Serve the latest production build locally |
+| `bun run dev` | Start the development server with draft previews |
+| `bun run build` | Generate the static site in `dist/`, excluding drafts |
+| `bun run preview` | Serve the latest production build locally |
 | `node --test services/metrics-api/tests/worker.test.mjs` | Check the metrics API contract and history logic |
 
 To preview live metrics locally, follow the [metrics service guide](services/README.md#local-preview). Frontend development does not require the publisher to run locally.
+
+### Live preview over Tailscale
+
+Use a machine with the Tailscale CLI and Tailscale Serve configured to proxy HTTPS port `4321` to `http://127.0.0.1:4322`. Check `tailscale serve status` first. On a new machine with both ports free, configure it once with `tailscale serve --bg --https=4321 http://127.0.0.1:4322`.
+
+After `bun ci`, run `bun run dev:tailnet`. Open the printed HTTPS link on a connected device. Save Markdown or UI changes in this checkout to refresh the browser without pushing.
+
+Astro runs in the background on localhost. Stop it with `bun run astro dev stop`. The Serve route stays configured, so reserve port `4322` for this preview. Anyone with access to the route can read drafts and development source. Restrict access to trusted devices through tailnet policy.
 
 ## Writing with Obsidian
 
@@ -111,7 +119,7 @@ Open [src/content](src/content) as an Obsidian vault. The article filename becom
 ### Create a draft
 
 ```bash
-npm run new:post -- setup-proxmox homelab
+bun run new:post setup-proxmox homelab
 ```
 
 Use `cv` for AI & Vision, `apps` for Apps, or `homelab` for Homelab. Open `posts/setup-proxmox.md` in Obsidian.
@@ -125,21 +133,38 @@ You can also create a note in the vault root, select **Templates → Insert temp
 - Store attachments in `posts/assets/` and use standard Markdown links such as `![Proxmox dashboard](assets/dashboard.png)` so the publishing script can find them.
 - Keep `draft: true` while writing and check the local Writing page.
 
+### Optional article video
+
+Add these fields to an article's frontmatter. Replace the example URL with a direct, public video URL.
+
+```yaml
+coverVideo: "https://media.example.org/setup-proxmox.mp4"
+coverImage: "/images/setup-proxmox.webp"
+coverCaption: "Creating a VM and checking its network connection."
+coverCaptions: "/captions/setup-proxmox.vtt"
+```
+
+The video appears below the excerpt and plays on request. `coverImage` supplies the poster and social preview. Without `coverVideo`, the image remains zoomable. For spoken demos, put WebVTT captions in `public/captions/` and set `lang` to the caption language (default `en`).
+
+Open `/posts/demo-video/` in the dev server to test the article layout and player with sample content. Keep this sample as a draft so production builds exclude it.
+
+For a small clip, use `public/videos/` and `coverVideo: "/videos/demo.mp4"` (Workers Static Assets limit: 25 MiB per file). For larger clips, upload to R2 and use a custom domain. Files in `public/` and public buckets are accessible even when the article is a draft.
+
 ### Publish
 
 Set `draft: false`, then validate the build and inspect the files to be published:
 
 ```bash
-npm run publish:post -- setup-proxmox --dry-run
+bun run publish:post setup-proxmox --dry-run
 ```
 
 When ready, run the following from `main` with an empty staging area:
 
 ```bash
-npm run publish:post -- setup-proxmox
+bun run publish:post setup-proxmox
 ```
 
-The script commits the article and its embedded local attachments, then runs `git push origin main`. Commit cover images in `public/` separately when needed.
+The script commits the article and its embedded local attachments, then runs `git push origin main`. Commit cover images, captions and local videos in `public/` separately before publishing.
 
 > [!NOTE]
 > Pushing also sends earlier local commits on `main`. Draft status hides an article from the production site, but does not make a tracked file private. Back up untracked local drafts.
@@ -166,7 +191,7 @@ The root [wrangler.jsonc](wrangler.jsonc) deploys `dist/` through **Cloudflare W
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
-| Build command | `npm run build` |
+| Build command | `bun run build` |
 | Deploy command | `npx wrangler deploy` |
 
 With the integration configured, pushes to `main` trigger production deployments. The production domain is `evanhfw.my.id`.

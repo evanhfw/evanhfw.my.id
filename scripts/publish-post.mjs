@@ -9,7 +9,7 @@ function stop(message) {
   process.exit(1);
 }
 
-if (!slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) stop("Contoh: npm run publish:post -- setup-proxmox");
+if (!slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) stop("Contoh: bun run publish:post setup-proxmox");
 if (git("branch", "--show-current") !== "main") stop("Jalankan dari branch main.");
 if (git("diff", "--cached", "--name-only")) stop("Selesaikan perubahan Git yang sudah di-stage dulu.");
 const dir = "src/content/posts";
@@ -29,7 +29,7 @@ function collect(node) {
   node.children?.forEach(collect);
 }
 collect(fromMarkdown(source.slice(frontmatter[0].length)));
-execFileSync("npm", ["run", "build"], { stdio: "inherit" });
+execFileSync("bun", ["run", "build"], { stdio: "inherit" });
 if (!existsSync(`dist/posts/${slug}/index.html`)) stop("Artikel tidak ditemukan di hasil build.");
 console.log([...files].join("\n"));
 if (process.argv.includes("--dry-run")) process.exit(0);
